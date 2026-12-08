@@ -40,8 +40,13 @@ export function createStage({ config }) {
 
   const element = el('main', { class: 'mui-stage', dataset: { bg: 'normal', obs: 'off' } }, [panel, footer]);
   return { element, panel, background, footer, slot, destroy() {
-    if (typeof toolCleanup === 'function') toolCleanup();
-    if (typeof footerCleanup === 'function') footerCleanup();
+    const callbacks = [toolCleanup, footerCleanup];
+    toolCleanup = null;
+    footerCleanup = null;
+    for (const callback of callbacks) {
+      if (typeof callback !== 'function') continue;
+      try { callback(); } catch (error) { console.error('MAIN_UI: slot cleanup failed', error); }
+    }
   } };
 }
 

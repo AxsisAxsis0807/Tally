@@ -99,13 +99,27 @@ export function formatKeyId(keyId, t) {
 // shortcut.
 export function shouldIgnoreKeyEvent(ev, target) {
   if (!ev) return true;
-  if (ev.repeat) return true;
+  if (ev.defaultPrevented || ev.repeat) return true;
   if (ev.isComposing || ev.keyCode === 229) return true;
-  const node = target || ev.target;
-  if (!node) return false;
-  if (node.isContentEditable || (typeof node.closest === 'function' && node.closest('[contenteditable]:not([contenteditable="false"])')) ) return true;
-  const tag = node.tagName ? node.tagName.toUpperCase() : '';
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
+  const nodes = path.length ? path : [target || ev.target];
+  for (const node of nodes) {
+    if (!node || (node.nodeType && node.nodeType !== 1)) continue;
+    const tag = node.tagName?.toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable) return true;
+    const editable = node.getAttribute?.('contenteditable');
+    if (editable !== null && editable !== undefined && editable.toLowerCase() !== 'false') return true;
+    if (['textbox', 'combobox', 'searchbox', 'spinbutton'].includes(node.getAttribute?.('role'))) return true;
+    // Shared controls own their keyboard interaction, including language menu
+    // navigation. A tool binding must not intercept any of these events.
+    if (node.classList?.contains('mui-header') || node.classList?.contains('mui-overlay') || node.classList?.contains('mui-obs-exit')) return true;
+    const controlRole = node.getAttribute?.('role');
+    if (['Enter', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)
+      && (tag === 'BUTTON' || tag === 'A' ||
+        ['button', 'link', 'menuitem', 'option', 'tab', 'slider', 'switch', 'checkbox',
+          'radio', 'treeitem', 'gridcell'].includes(controlRole))) return true;
+  }
+  return false;
 }
 
 // Browser and OS shortcuts cannot be promised as controllable tool actions.
@@ -117,7 +131,13 @@ export function isValidKeyId(keyId) {
   const parts = keyId.split('+');
   const code = parts.pop();
   if (!code || !/^(Key[A-Z]|Digit[0-9]|Numpad(?:[0-9]|Add|Subtract|Multiply|Divide|Decimal|Enter)|Arrow(?:Up|Down|Left|Right)|F(?:[1-9]|1[0-2])|Space|Enter|Backspace|Delete|Home|End|PageUp|PageDown|Insert|Escape|Tab|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash)$/.test(code)) return false;
-  return parts.every((part, index) => MODIFIER_ORDER.includes(part) && MODIFIER_ORDER.indexOf(part) === index);
+  let lastOrder = -1;
+  return parts.every((part) => {
+    const order = MODIFIER_ORDER.indexOf(part);
+    if (order <= lastOrder) return false;
+    lastOrder = order;
+    return true;
+  });
 }
 export function isReservedKeyId(keyId) {
   if (!isValidKeyId(keyId)) return true;

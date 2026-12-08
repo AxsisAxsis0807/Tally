@@ -63,12 +63,20 @@ ui.mount(document.getElementById('app'));
 * `defaultKeys` use the canonical ids produced by `core/keys.js`
   (`ArrowUp`, `Ctrl+Shift+KeyK`, `Numpad1`, …).
 * `strings` are merged over the shared dictionaries for that language.
-* `toolSettings` defines tool-owned persisted data: `{ defaults, validate(path, value) }`.
+* `toolSettings` defines tool-owned persisted data:
+  `{ defaults, arrayItems?, validate(path, value) }`.
   Registered sections receive `api.toolStore` with `get`, `set`, `update`, and
   `subscribe`. It uses `<namespace>:tool:v<version>`, separate from shared
   settings at `<namespace>:mainui:v<version>`. Define every supported field in
   `defaults`; unknown fields are dropped on load. Return `false` from `validate`
   for invalid ranges or enum values. A rejected field reverts to its default.
+  Arrays are checked recursively using corresponding default items where
+  present; extra items use the first default item. For an empty default array,
+  provide a template in `arrayItems`, keyed
+  by its path (for example `{ history: { label: '', value: 0 } }`). Nested array
+  paths can use `*` for numeric indices (`groups.*.items`). Invalid array
+  fields reset individually; arrays can be replaced with `set` and existing
+  entries can be changed with `update('history.0.value', next)`.
 * The `tool` and `footer` slot callbacks run once per mount and may return a
   cleanup function called on `destroy`. Theme and language changes keep the
   existing slot DOM, input state, listeners and playback state intact.
@@ -101,6 +109,10 @@ key is not translated for the current language.
 
 Returning a function from `render` registers a teardown callback. A tool that
 registers nothing shows an honest empty note instead of placeholder rows.
+Controls may set `data-mui-focus-id` to a stable operation ID. The drawer
+preserves that ID and scroll position across language/theme refreshes and
+returns focus to the originating menu item when navigating back. For controls
+without an explicit ID, the drawer assigns a language-independent position ID.
 
 ### Stylesheet
 
@@ -151,9 +163,11 @@ checkerboard is only ever drawn in a normal browser.
 
 ## Persistence
 
-One versioned key: `<namespace>:mainui:v<version>`. Saved objects are merged
-onto the defaults, unknown keys are ignored and corrupt payloads fall back to
-defaults. A blocked or full `localStorage` degrades to memory without throwing,
+Shared settings use `<namespace>:mainui:v<version>`; registered tool settings
+use `<namespace>:tool:v<version>`. Saved objects are checked against defaults
+field by field, including nested arrays. Unknown or unsafe keys are ignored;
+corrupt payloads fall back to defaults. A blocked or full `localStorage`
+degrades to memory without throwing,
 and every failed write shows `status.saveFailed` in the current language so a
 save is never mistaken for a success. Settings are per origin/per site;
 syncing between an OBS browser source and a normal browser is not claimed.

@@ -9,10 +9,10 @@
 //   config.strings{ ja|en|ko|zh|es: { key: text } }
 //   config.generalSettings[{ id, title|titleKey, render(container, api) }]
 //   config.slots  { tool?(el|shadowRoot), footer?(el), isolated? }
-//   config.toolSettings { defaults, validate(path, value) }
+//   config.toolSettings { defaults, arrayItems?, validate(path, value) }
 //
 // This module must never import TOOL_CONFIG, TOOL_UI or TOOL_CORE.
-import { el, clear } from './core/dom.js';
+import { el } from './core/dom.js';
 import { createSafeStorage } from './core/storage.js';
 import { createStore, DEFAULT_SETTINGS } from './core/store.js';
 import { createI18n, detectLanguage, isSupportedLanguage } from './core/i18n.js';
@@ -88,6 +88,7 @@ class MainUI {
     this.toolStore = this.config.toolSettings ? createStore({
       namespace: this.config.storage.namespace, version: this.config.storage.version,
       kind: 'tool', storage: this.storage, defaults: this.config.toolSettings.defaults || {},
+      arrayItems: this.config.toolSettings.arrayItems || {},
       validate: this.config.toolSettings.validate || (() => true),
       onPersistError: () => this.notifySaveFailure(),
     }) : null;
@@ -135,7 +136,7 @@ class MainUI {
     this.root.appendChild(this.shell);
     host.appendChild(this.root);
 
-    this.notifier = createNotifier(this.root);
+    this.notifier = createNotifier(this.root, { silent: this.obsMode });
     this.renderShell();
 
     const leftView = buildMenuViews(this.ctx);
@@ -165,7 +166,7 @@ class MainUI {
   // Shown on every failed write, in the current language. Repeated failures
   // (a slider drag, for example) collapse into one notice.
   notifySaveFailure() {
-    if (!this.notifier) return;
+    if (!this.notifier || this.obsMode) return;
     const now = Date.now();
     if (this.lastSaveWarningAt && now - this.lastSaveWarningAt < 4000) return;
     this.lastSaveWarningAt = now;
@@ -257,6 +258,7 @@ class MainUI {
   bindGlobalKeys() {
     this.onKeyDown = (ev) => {
       if (this.isAnyDrawerOpen()) return;
+      if (this.headerHandle?.element.querySelector('.mui-lang-menu:not([hidden])')) return;
       const action = this.keybinds.matchEvent(ev);
       if (!action) return;
       ev.preventDefault();
@@ -311,26 +313,31 @@ class MainUI {
   }
 
   destroy() {
-    if (this.onKeyDown) this.win.removeEventListener('keydown', this.onKeyDown);
+    const cleanup = (fn) => {
+      try { fn?.(); } catch (error) { console.error('MAIN_UI: cleanup failed', error); }
+    };
+    const onKeyDown = this.onKeyDown;
+    const onObsKeyDown = this.onObsKeyDown;
     this.onKeyDown = null;
-    if (this.onObsKeyDown) this.win.removeEventListener('keydown', this.onObsKeyDown);
     this.onObsKeyDown = null;
+    if (onKeyDown) cleanup(() => this.win.removeEventListener('keydown', onKeyDown));
+    if (onObsKeyDown) cleanup(() => this.win.removeEventListener('keydown', onObsKeyDown));
     if (this.revealObsExit) {
-      this.win.removeEventListener('pointermove', this.revealObsExit);
-      this.win.removeEventListener('touchstart', this.revealObsExit);
-      if (this.obsExitTimer) clearTimeout(this.obsExitTimer);
+      cleanup(() => this.win.removeEventListener('pointermove', this.revealObsExit));
+      cleanup(() => this.win.removeEventListener('touchstart', this.revealObsExit));
+      if (this.obsExitTimer) cleanup(() => clearTimeout(this.obsExitTimer));
       this.obsExitTimer = null;
     }
-    this.doc.documentElement.classList.remove('mui-obs-transparent');
-    if (this.headerHandle) this.headerHandle.destroy();
+    cleanup(() => this.doc.documentElement.classList.remove('mui-obs-transparent'));
+    if (this.headerHandle) cleanup(() => this.headerHandle.destroy());
     if (this.drawers) {
-      this.drawers.left.destroy();
-      this.drawers.right.destroy();
+      cleanup(() => this.drawers.left.destroy());
+      cleanup(() => this.drawers.right.destroy());
     }
-    if (this.notifier) this.notifier.destroy();
-    if (this.obsExitButton) this.obsExitButton.remove();
-    this.stage?.destroy?.();
-    if (this.root) this.root.remove();
+    if (this.notifier) cleanup(() => this.notifier.destroy());
+    if (this.obsExitButton) cleanup(() => this.obsExitButton.remove());
+    if (this.stage) cleanup(() => this.stage.destroy());
+    if (this.root) cleanup(() => this.root.remove());
     this.stage = null; this.root = null; this.shell = null;
     this.drawers = null; this.notifier = null; this.headerHandle = null;
     this.obsExitButton = null; this.revealObsExit = null;

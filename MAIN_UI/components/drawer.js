@@ -13,6 +13,8 @@ function lockScroll(locked) {
 
 export function createDrawer({ host, side, t, views, rootId }) {
   let stack = [rootId];
+  let returnFocusIds = [];
+  let returnScrollTops = [];
   let isOpen = false;
   let opener = null;
 
@@ -38,6 +40,8 @@ export function createDrawer({ host, side, t, views, rootId }) {
   ]);
 
   const overlay = el('div', { class: `mui-overlay mui-overlay--${side}`, dataset: { side } }, panel);
+  backButton.dataset.muiFocusId = 'drawer:back';
+  closeButton.dataset.muiFocusId = 'drawer:close';
   overlay.setAttribute('inert', '');
   overlay.setAttribute('aria-hidden', 'true');
   host.appendChild(overlay);
@@ -62,6 +66,8 @@ export function createDrawer({ host, side, t, views, rootId }) {
       if (isOpen) return;
       opener = trigger || document.activeElement;
       stack = [rootId];
+      returnFocusIds = [];
+      returnScrollTops = [];
       isOpen = true;
       overlay.removeAttribute('inert');
       overlay.removeAttribute('aria-hidden');
@@ -77,8 +83,7 @@ export function createDrawer({ host, side, t, views, rootId }) {
       overlay.setAttribute('inert', '');
       overlay.setAttribute('aria-hidden', 'true');
       lockScroll(false);
-      if (typeof viewCleanup === 'function') viewCleanup();
-      viewCleanup = null;
+      teardownView();
       if (opener && !document.contains(opener)) {
         opener = host.querySelector(side === 'left' ? '[data-mui-focus="menu"]' : '[data-mui-focus="general"]');
       }
@@ -87,9 +92,12 @@ export function createDrawer({ host, side, t, views, rootId }) {
       }
       opener = null;
     },
-    goto(id) {
+    goto(id, trigger) {
       if (!views[id]) return;
       if (stack[stack.length - 1] === id) return;
+      const origin = trigger || document.activeElement;
+      returnFocusIds.push(overlay.contains(origin) ? origin?.dataset.muiFocusId : null);
+      returnScrollTops.push(body.scrollTop);
       stack.push(id);
       render();
       panel.focus();
@@ -97,8 +105,13 @@ export function createDrawer({ host, side, t, views, rootId }) {
     back() {
       if (stack.length > 1) {
         stack.pop();
+        const focusId = returnFocusIds.pop();
+        const scrollTop = returnScrollTops.pop() ?? 0;
         render();
-        panel.focus();
+        const origin = [...body.querySelectorAll('[data-mui-focus-id]')]
+          .find((node) => node.dataset.muiFocusId === focusId);
+        (origin || panel).focus({ preventScroll: true });
+        body.scrollTop = scrollTop;
       } else {
         api.close();
       }
@@ -109,31 +122,36 @@ export function createDrawer({ host, side, t, views, rootId }) {
       if (!isOpen) return;
       if (!views[stack[stack.length - 1]]) stack = [rootId];
       const focused = overlay.contains(document.activeElement) ? document.activeElement : null;
-      const signature = focused && (focused.getAttribute('aria-label') || focused.textContent?.trim());
-      const tag = focused?.tagName;
-      render();
-      if (signature && tag) {
-        const match = [...overlay.querySelectorAll(tag)].find((node) =>
-          (node.getAttribute('aria-label') || node.textContent?.trim()) === signature);
-        (match || panel).focus();
+      const focusId = focused?.dataset.muiFocusId;
+      const scrollTop = body.scrollTop;
+      render(true);
+      if (focused) {
+        const match = [...overlay.querySelectorAll('[data-mui-focus-id]')]
+          .find((node) => node.dataset.muiFocusId === focusId);
+        (match || panel).focus({ preventScroll: true });
       }
+      body.scrollTop = scrollTop;
     },
     destroy() {
-      if (typeof viewCleanup === 'function') viewCleanup();
-      viewCleanup = null;
       document.removeEventListener('keydown', onDocumentKeyDown);
       if (isOpen) { lockScroll(false); isOpen = false; }
+      teardownView();
       overlay.remove();
     },
   };
 
   let viewCleanup = null;
 
-  function render() {
-    if (typeof viewCleanup === 'function') {
-      viewCleanup();
-      viewCleanup = null;
+  function teardownView() {
+    const cleanup = viewCleanup;
+    viewCleanup = null;
+    if (typeof cleanup === 'function') {
+      try { cleanup(); } catch (error) { console.error('MAIN_UI: drawer cleanup failed', error); }
     }
+  }
+
+  function render(preserveScroll = false) {
+    teardownView();
     const viewId = stack[stack.length - 1];
     const view = views[viewId];
     if (!view) return;
@@ -146,7 +164,13 @@ export function createDrawer({ host, side, t, views, rootId }) {
     clear(body);
     const result = view.render(body, api);
     viewCleanup = typeof result === 'function' ? result : null;
-    body.scrollTop = 0;
+    // Explicit host IDs win; position is a stable, language-independent
+    // fallback for shared controls and duplicate translated labels.
+    [...body.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
+      .forEach((node, index) => {
+        if (!node.dataset.muiFocusId) node.dataset.muiFocusId = `${viewId}:control:${index}`;
+      });
+    if (!preserveScroll) body.scrollTop = 0;
   }
 
   backButton.addEventListener('click', () => api.back());

@@ -34,9 +34,10 @@ export function renderGeneral(body, ctx, api) {
     const list = el('div', { class: 'mui-menu-list' });
     for (const section of sections) {
       list.appendChild(menuItem({
+        id: `tool:${section.id}`,
         label: resolveSectionTitle(section),
         chevron: true,
-        onClick: () => api.goto(`tool:${section.id}`),
+        onClick: (event) => api.goto(`tool:${section.id}`, event.currentTarget),
       }));
     }
     body.appendChild(list);

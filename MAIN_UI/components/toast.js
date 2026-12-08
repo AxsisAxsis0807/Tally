@@ -1,7 +1,7 @@
 // Small polite status region, used for "not connected" notices.
 import { el, clear } from '../core/dom.js';
 
-export function createNotifier(host) {
+export function createNotifier(host, { silent = false } = {}) {
   const region = el('div', {
     class: 'mui-toast-region',
     attrs: { role: 'status', 'aria-live': 'polite' },
@@ -11,7 +11,7 @@ export function createNotifier(host) {
   let frame = null;
 
   function notify(message) {
-    if (!message) return;
+    if (!message || silent) return;
     if (timer) clearTimeout(timer);
     clear(region);
     const toast = el('div', { class: 'mui-toast', text: message });

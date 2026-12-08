@@ -76,6 +76,7 @@ export function createHeader(options) {
       el('span', { class: 'mui-lang-option__label', text: entry.label }),
       el('span', { class: 'mui-lang-option__code', text: entry.short }),
     ]);
+    button.dataset.muiFocus = `language:${entry.code}`;
     button.addEventListener('click', () => {
       closeLangMenu();
       langButton.focus();

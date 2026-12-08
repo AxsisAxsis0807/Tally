@@ -27,18 +27,21 @@ export function buildMenuViews(ctx) {
         const list = el('div', { class: 'mui-menu-list' });
         list.append(
           menuItem({
+            id: 'main:broadcast-mode',
             label: t('menu.broadcastMode'),
             badge: t('status.unconnected'),
             reason: t('reason.broadcast'),
             disabled: true,
           }),
           menuItem({
+            id: 'main:obs-url',
             label: t('menu.copyObsUrl'),
             badge: t('status.unconnected'),
             reason: t('reason.obs'),
             disabled: true,
           }),
           menuItem({
+            id: 'main:remote',
             label: t('menu.remoteWindow'),
             badge: t('status.unconnected'),
             reason: t('reason.remote'),
@@ -46,9 +49,10 @@ export function buildMenuViews(ctx) {
           }),
           el('div', { class: 'mui-menu-divider' }),
           menuItem({
+            id: 'main:settings',
             label: t('menu.settings'),
             chevron: true,
-            onClick: () => api.goto('settings'),
+            onClick: (event) => api.goto('settings', event.currentTarget),
           }),
         );
         body.appendChild(list);
@@ -61,9 +65,10 @@ export function buildMenuViews(ctx) {
         const list = el('div', { class: 'mui-menu-list' });
         for (const page of settingsPages) {
           list.appendChild(menuItem({
+            id: `settings:${page.id}`,
             label: page.label(),
             chevron: true,
-            onClick: () => api.goto(page.id),
+            onClick: (event) => api.goto(page.id, event.currentTarget),
           }));
         }
         body.appendChild(list);

@@ -1,6 +1,6 @@
 import { isValidKeyId, isReservedKeyId } from './keys.js';
-// Versioned settings stores. Each field is validated independently so a bad
-// saved field cannot erase unrelated preferences.
+
+// Versioned stores validate each field independently, including array items.
 export const DEFAULT_SETTINGS = {
   language: null,
   theme: null,
@@ -21,9 +21,11 @@ export function storageKey(namespace, version, kind = 'mainui') {
 }
 
 const blocked = new Set(['__proto__', 'prototype', 'constructor']);
-const plain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
   && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 const safeKey = (key) => !blocked.has(key) && /^[a-zA-Z0-9_-]{1,80}$/.test(key);
+const MAX_DEPTH = 32;
+const MAX_ENTRIES = 10000;
 
 function validShared(path, value) {
   if (path === 'language') return value === null || ['ja', 'en', 'ko', 'zh', 'es'].includes(value);
@@ -36,34 +38,64 @@ function validShared(path, value) {
   return true;
 }
 
-function sanitize(base, input, path = '', validate = validShared) {
-  if (plain(base)) {
-    const result = {};
-    if (!plain(input)) input = {};
-    const keys = Object.keys(base);
-    // Empty defaults represent an open map, used by key bindings and tool data.
-    if (!keys.length) {
-      for (const [key, value] of Object.entries(input)) {
-        if (!safeKey(key) || !validate(path ? `${path}.${key}` : key, value)) continue;
-        if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) result[key] = value;
+export function createStore({ namespace, version, storage, defaults = DEFAULT_SETTINGS, kind = 'mainui',
+  validate = validShared, arrayItems = {}, onPersistError }) {
+  const key = storageKey(namespace, version, kind);
+  const isShared = kind === 'mainui';
+  const itemTemplate = (path) => {
+    if (Object.hasOwn(arrayItems, path)) return arrayItems[path];
+    const wildcard = path.replace(/\.\d+(?=\.|$)/g, '.*');
+    return Object.hasOwn(arrayItems, wildcard) ? arrayItems[wildcard] : undefined;
+  };
+  function allowed(path, value) {
+    try { return validate(path, value) !== false; } catch { return false; }
+  }
+  function sanitize(base, input, path = '', depth = 0) {
+    if (depth > MAX_DEPTH) return base;
+    if (input !== undefined && !allowed(path, input)) input = undefined;
+    if (Array.isArray(base)) {
+      // Bound pathological payloads while keeping the healthy leading items.
+      const source = Array.isArray(input) ? input.slice(0, MAX_ENTRIES) : base;
+      const result = [];
+      for (let index = 0; index < source.length; index++) {
+        const template = index < base.length ? base[index] : base.length ? base[0] : itemTemplate(path);
+        if (template === undefined) continue; // An empty array needs an item schema.
+        result.push(sanitize(template, source[index], path ? `${path}.${index}` : String(index), depth + 1));
       }
       return result;
     }
-    for (const key of keys) {
-      if (!safeKey(key)) continue;
-      const nextPath = path ? `${path}.${key}` : key;
-      result[key] = sanitize(base[key], Object.hasOwn(input, key) ? input[key] : undefined, nextPath, validate);
+    if (isPlainObject(base)) {
+      const source = isPlainObject(input) ? input : {};
+      const result = {};
+      const keys = Object.keys(base);
+      if (!keys.length) { // Open map: primitive values only (key bindings).
+        for (const [entry, value] of Object.entries(source).slice(0, MAX_ENTRIES)) {
+          const entryPath = path ? `${path}.${entry}` : entry;
+          if (safeKey(entry) && allowed(entryPath, value) &&
+            (value === null || typeof value === 'string' || typeof value === 'boolean' ||
+              (typeof value === 'number' && Number.isFinite(value)))) result[entry] = value;
+        }
+        return result;
+      }
+      for (const entry of keys) {
+        if (!safeKey(entry)) continue;
+        const entryPath = path ? `${path}.${entry}` : entry;
+        result[entry] = sanitize(base[entry], Object.hasOwn(source, entry) ? source[entry] : undefined, entryPath, depth + 1);
+      }
+      return result;
     }
-    return result;
+    if (input === undefined) return base;
+    if (base === null) {
+      // The shared nullable language/theme fields explicitly allow known strings.
+      if (isShared && (path === 'language' || path === 'theme')) return input === null || typeof input === 'string' ? input : null;
+      return input === null ? null : base;
+    }
+    if (typeof input !== typeof base || input === null || typeof input === 'object') return base;
+    if (typeof input === 'number' && !Number.isFinite(input)) return base;
+    return input;
   }
-  if (input === undefined || !validate(path, input)) return base;
-  if (base === null) return input === null || typeof input === 'string' ? input : base;
-  return typeof input === typeof base && Number.isFinite(input === null ? 0 : typeof input === 'number' ? input : 0) ? input : base;
-}
 
-export function createStore({ namespace, version, storage, defaults = DEFAULT_SETTINGS, kind = 'mainui', validate = validShared, onPersistError }) {
-  const key = storageKey(namespace, version, kind);
-  let state = sanitize(defaults, {}, '', validate);
+  let state = sanitize(defaults, undefined);
   const listeners = new Set();
   function read() {
     let raw;
@@ -71,16 +103,50 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw);
-      if (plain(parsed)) state = sanitize(defaults, parsed, '', validate);
-    } catch { /* A broken JSON payload leaves defaults intact. */ }
+      if (isPlainObject(parsed)) state = sanitize(defaults, parsed);
+    } catch { /* Corrupt JSON leaves the current safe state intact. */ }
   }
   function persist() {
     let ok = false;
     try { ok = storage.setItem(key, JSON.stringify(state)) !== false; } catch { /* unavailable */ }
     if (!ok && typeof onPersistError === 'function') {
-      try { onPersistError(); } catch { /* notification is optional */ }
+      try { onPersistError(); } catch { /* notification cannot break updates */ }
     }
     return ok;
+  }
+  function commit(next) {
+    state = next;
+    const ok = persist();
+    listeners.forEach((fn) => fn(state));
+    return ok;
+  }
+  function merge(base, current, patch, path = '') {
+    if (Array.isArray(base) || !isPlainObject(base) || !isPlainObject(patch)) return sanitize(base, patch, path);
+    if (!Object.keys(base).length) return sanitize(base, { ...current, ...patch }, path);
+    const result = { ...current };
+    for (const entry of Object.keys(base)) {
+      if (!Object.hasOwn(patch, entry) || !safeKey(entry)) continue;
+      const entryPath = path ? `${path}.${entry}` : entry;
+      result[entry] = merge(base[entry], current[entry], patch[entry], entryPath);
+    }
+    return result;
+  }
+  function templateAt(parts) {
+    let template = defaults;
+    let path = '';
+    for (const part of parts) {
+      if (!safeKey(part)) return undefined;
+      if (Array.isArray(template)) {
+        if (!/^\d+$/.test(part) || Number(part) >= MAX_ENTRIES) return undefined;
+        template = Number(part) < template.length ? template[Number(part)]
+          : template.length ? template[0] : itemTemplate(path);
+      } else if (isPlainObject(template)) {
+        if (!Object.hasOwn(template, part)) return undefined;
+        template = template[part];
+      } else return undefined;
+      path = path ? `${path}.${part}` : part;
+    }
+    return template;
   }
   read();
   return {
@@ -89,41 +155,36 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     get(path, fallbackValue) {
       if (!path) return state;
       let cursor = state;
-      for (const part of path.split('.')) {
+      for (const part of String(path).split('.')) {
         if (!safeKey(part) || cursor === null || cursor === undefined || typeof cursor !== 'object' || !Object.hasOwn(cursor, part)) return fallbackValue;
         cursor = cursor[part];
       }
       return cursor;
     },
     set(patch) {
-      if (!plain(patch)) return false;
-      // Validate the patch against defaults, then merge only paths supplied by
-      // the caller; invalid values resolve to the field default.
-      const merge = (base, current, next, path = '') => {
-        if (!plain(base) || !plain(next)) return sanitize(base, next, path, validate);
-        if (!Object.keys(base).length) return sanitize(base, { ...current, ...next }, path, validate);
-        const out = { ...current };
-        for (const key of Object.keys(base)) {
-          if (!Object.hasOwn(next, key)) continue;
-          out[key] = merge(base[key], current[key], next[key], path ? `${path}.${key}` : key);
-        }
-        return out;
-      };
-      state = merge(defaults, state, patch);
-      const ok = persist();
-      listeners.forEach((fn) => fn(state));
-      return ok;
+      if (!isPlainObject(patch)) return false;
+      return commit(merge(defaults, state, patch));
     },
     update(path, value) {
       const parts = String(path).split('.');
       if (!parts.length || parts.some((part) => !safeKey(part))) return false;
-      const patch = {};
-      let cursor = patch;
-      parts.forEach((part, index) => {
-        if (index === parts.length - 1) cursor[part] = value;
-        else { cursor[part] = {}; cursor = cursor[part]; }
-      });
-      return this.set(patch);
+      const parentParts = parts.slice(0, -1);
+      const parentTemplate = parentParts.length ? templateAt(parentParts) : defaults;
+      const leafTemplate = templateAt(parts);
+      if (leafTemplate === undefined && !isPlainObject(parentTemplate)) return false;
+      if (leafTemplate === undefined && Object.keys(parentTemplate).length) return false;
+      const next = JSON.parse(JSON.stringify(state));
+      let cursor = next;
+      for (let index = 0; index < parentParts.length; index++) {
+        const part = parentParts[index];
+        if (Array.isArray(cursor) && !/^\d+$/.test(part)) return false;
+        if (!Object.hasOwn(cursor, part)) return false;
+        cursor = cursor[part];
+      }
+      const leaf = parts.at(-1);
+      if (Array.isArray(cursor) && (!/^\d+$/.test(leaf) || Number(leaf) >= MAX_ENTRIES)) return false;
+      cursor[leaf] = value;
+      return commit(sanitize(defaults, next));
     },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     reload: read,
