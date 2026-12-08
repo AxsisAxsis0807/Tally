@@ -1,7 +1,7 @@
 // Key binding settings: real capture, duplicate rejection, clear, restore and
 // persistence. No tool-specific handling exists here.
 import { el, clear } from '../../core/dom.js';
-import { eventToKeyId, formatKeyId } from '../../core/keys.js';
+import { eventToKeyId, formatKeyId, isReservedKeyId } from '../../core/keys.js';
 import { row, note, button, buttonRow, toggleRow, sectionHeading } from '../controls.js';
 
 export function renderKeybinds(body, ctx) {
@@ -46,22 +46,34 @@ export function renderKeybinds(body, ctx) {
     }
 
     const onKey = (ev) => {
+      // Let the browser/OS keep shortcuts that this page cannot own.
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        refresh(action.id);
+        return;
+      }
+      const candidate = eventToKeyId(ev);
+      if (candidate && isReservedKeyId(candidate)) {
+        hint.textContent = t('keybinds.reserved');
+        return;
+      }
       ev.preventDefault();
       ev.stopPropagation();
       // Auto-repeat from a held key must not register anything; only the first
       // press counts. IME composition and modifier-only presses are already
       // rejected by eventToKeyId().
       if (ev.repeat) return;
-      if (ev.key === 'Escape') {
-        refresh(action.id);
-        return;
-      }
-      const pressed = eventToKeyId(ev);
+      const pressed = candidate;
       if (!pressed) {
         hint.textContent = t('keybinds.modifierOnly');
         return;
       }
       const result = keybinds.assign(action.id, pressed);
+      if (result.status === 'reserved' || result.status === 'invalid') {
+        hint.textContent = t('keybinds.reserved');
+        return;
+      }
       if (result.status === 'duplicate') {
         refresh(action.id, t('keybinds.duplicate', { action: resolveActionLabel(result.owner) }));
         return;

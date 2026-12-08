@@ -46,6 +46,7 @@ export default {
   'keybinds.restore': 'Restore defaults',
   'keybinds.duplicate': 'This key is already assigned to “{action}”. Nothing was overwritten.',
   'keybinds.modifierOnly': 'Modifier keys alone cannot be registered. Add another key.',
+  'keybinds.reserved': 'Reserved browser or system shortcut. Choose another key.',
   'keybinds.pending': 'Phase 1 only registers and stores bindings. Counting and the other actions are not connected.',
   'keybinds.osNote': 'Keys reserved by the browser or OS may not work. Global hotkeys while another app or game is focused are not possible on the web.',
   'keybinds.singleNote': 'Single keys, Ctrl / Alt / Shift / Meta combinations and numpad keys are supported.',

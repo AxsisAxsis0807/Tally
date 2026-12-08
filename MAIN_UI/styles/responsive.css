@@ -95,6 +95,19 @@
   .mui-select {
     max-width: 132px;
   }
+
+  .mui-row--broadcast-background {
+    flex-wrap: wrap;
+  }
+
+  .mui-row--broadcast-background .mui-row__control {
+    width: 100%;
+  }
+
+  .mui-row--broadcast-background .mui-select {
+    width: 100%;
+    max-width: none;
+  }
 }
 
 @media (max-width: 340px) {

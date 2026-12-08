@@ -46,6 +46,7 @@ export default {
   'keybinds.restore': '初期設定に戻す',
   'keybinds.duplicate': 'このキーは「{action}」に割り当て済みです。他の割り当ては上書きしていません。',
   'keybinds.modifierOnly': '修飾キーだけでは登録できません。他のキーと組み合わせてください。',
+  'keybinds.reserved': 'ブラウザまたはOSの予約キーです。別のキーを選んでください。',
   'keybinds.pending': 'Phase 1 ではキーの登録と保存のみ実装しています。カウントなど各操作には接続していません。',
   'keybinds.osNote': 'ブラウザやOSが予約しているキーは動作しない場合があります。他のアプリやゲーム操作中のグローバルホットキーはWebでは実現できません。',
   'keybinds.singleNote': '単独キー、Ctrl／Alt／Shift／Meta の組み合わせ、テンキーに対応します。',

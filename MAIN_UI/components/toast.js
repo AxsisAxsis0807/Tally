@@ -8,6 +8,7 @@ export function createNotifier(host) {
   });
   host.appendChild(region);
   let timer = null;
+  let frame = null;
 
   function notify(message) {
     if (!message) return;
@@ -16,7 +17,7 @@ export function createNotifier(host) {
     const toast = el('div', { class: 'mui-toast', text: message });
     region.appendChild(toast);
     if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => toast.classList.add('is-visible'));
+      frame = requestAnimationFrame(() => { frame = null; if (region.isConnected) toast.classList.add('is-visible'); });
     } else {
       toast.classList.add('is-visible');
     }
@@ -30,6 +31,7 @@ export function createNotifier(host) {
     notify,
     destroy() {
       if (timer) clearTimeout(timer);
+      if (frame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
       region.remove();
     },
   };

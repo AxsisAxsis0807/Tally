@@ -38,6 +38,7 @@ export const TOOL_CONFIG = {
   generalSettings: [],
 
   slots: {
+    isolated: true,
     tool: renderToolSlot,
     // footer: (el) => {} // reserved for the shared footer/ad slot
   },

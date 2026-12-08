@@ -46,6 +46,7 @@ export default {
   'keybinds.restore': 'Restaurar valores',
   'keybinds.duplicate': 'Esta tecla ya está asignada a «{action}». No se ha sobrescrito nada.',
   'keybinds.modifierOnly': 'Las teclas modificadoras solas no se pueden registrar. Añade otra tecla.',
+  'keybinds.reserved': 'Este atajo está reservado por el navegador o el sistema. Elige otra tecla.',
   'keybinds.pending': 'La fase 1 solo registra y guarda los atajos. El conteo y las demás acciones no están conectados.',
   'keybinds.osNote': 'Las teclas reservadas por el navegador o el sistema pueden no funcionar. Los atajos globales mientras otra app o juego tiene el foco no son posibles en la web.',
   'keybinds.singleNote': 'Se admiten teclas sueltas, combinaciones Ctrl / Alt / Shift / Meta y el teclado numérico.',

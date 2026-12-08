@@ -28,8 +28,7 @@ export function renderBroadcast(body, ctx) {
     el('span', { class: 'mui-preview__label', text: t('broadcast.previewLabel') }),
   ]);
 
-  body.append(
-    selectRow({
+  const backgroundRow = selectRow({
       label: t('broadcast.background'),
       hint: t('broadcast.modeNote'),
       value: value('screenBackground'),
@@ -43,7 +42,11 @@ export function renderBroadcast(body, ctx) {
         preview.dataset.bg = next;
         set({ screenBackground: next });
       },
-    }),
+    });
+  backgroundRow.classList.add('mui-row--broadcast-background');
+
+  body.append(
+    backgroundRow,
     previewBlock,
     toggleRow({
       label: t('broadcast.applyToNormal'),

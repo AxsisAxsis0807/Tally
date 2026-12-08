@@ -1,7 +1,8 @@
 /* Base layout: header, empty panel, footer slot, focus and motion policy. */
-*,
-*::before,
-*::after {
+.mui-root,
+.mui-root :not(.mui-tool-slot):not(.mui-tool-slot *),
+.mui-root :not(.mui-tool-slot):not(.mui-tool-slot *)::before,
+.mui-root :not(.mui-tool-slot):not(.mui-tool-slot *)::after {
   box-sizing: border-box;
 }
 
@@ -133,7 +134,7 @@ html.mui-obs-transparent .mui-stage {
   flex: none;
 }
 
-:focus-visible {
+.mui-root :not(.mui-tool-slot):not(.mui-tool-slot *):focus-visible {
   outline: 2px solid var(--mui-focus);
   outline-offset: 2px;
 }
@@ -175,17 +176,17 @@ html.mui-obs-transparent .mui-stage {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mui-root *,
-  .mui-root *::before,
-  .mui-root *::after {
+  .mui-root :not(.mui-tool-slot):not(.mui-tool-slot *),
+  .mui-root :not(.mui-tool-slot):not(.mui-tool-slot *)::before,
+  .mui-root :not(.mui-tool-slot):not(.mui-tool-slot *)::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
 }
 
-.mui-root[data-motion="off"] *,
-.mui-root[data-motion="off"] *::before,
-.mui-root[data-motion="off"] *::after {
+.mui-root[data-motion="off"] :not(.mui-tool-slot):not(.mui-tool-slot *),
+.mui-root[data-motion="off"] :not(.mui-tool-slot):not(.mui-tool-slot *)::before,
+.mui-root[data-motion="off"] :not(.mui-tool-slot):not(.mui-tool-slot *)::after {
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
 }

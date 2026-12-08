@@ -77,6 +77,11 @@ export function createDrawer({ host, side, t, views, rootId }) {
       overlay.setAttribute('inert', '');
       overlay.setAttribute('aria-hidden', 'true');
       lockScroll(false);
+      if (typeof viewCleanup === 'function') viewCleanup();
+      viewCleanup = null;
+      if (opener && !document.contains(opener)) {
+        opener = host.querySelector(side === 'left' ? '[data-mui-focus="menu"]' : '[data-mui-focus="general"]');
+      }
       if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
         opener.focus();
       }
@@ -103,13 +108,21 @@ export function createDrawer({ host, side, t, views, rootId }) {
     refresh() {
       if (!isOpen) return;
       if (!views[stack[stack.length - 1]]) stack = [rootId];
+      const focused = overlay.contains(document.activeElement) ? document.activeElement : null;
+      const signature = focused && (focused.getAttribute('aria-label') || focused.textContent?.trim());
+      const tag = focused?.tagName;
       render();
+      if (signature && tag) {
+        const match = [...overlay.querySelectorAll(tag)].find((node) =>
+          (node.getAttribute('aria-label') || node.textContent?.trim()) === signature);
+        (match || panel).focus();
+      }
     },
     destroy() {
       if (typeof viewCleanup === 'function') viewCleanup();
       viewCleanup = null;
       document.removeEventListener('keydown', onDocumentKeyDown);
-      if (isOpen) lockScroll(false);
+      if (isOpen) { lockScroll(false); isOpen = false; }
       overlay.remove();
     },
   };

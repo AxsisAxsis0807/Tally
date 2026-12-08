@@ -1,7 +1,7 @@
 // Key binding state for the shared settings UI.
 // Actions (ids + default keys) come from the host; MAIN_UI never knows what
 // they mean. Registration, conflict detection and persistence live here.
-import { eventToKeyId, shouldIgnoreKeyEvent } from './keys.js';
+import { eventToKeyId, shouldIgnoreKeyEvent, isValidKeyId, isReservedKeyId } from './keys.js';
 
 export function createKeybindManager({ actions = [], store, onChange }) {
   const actionList = actions
@@ -15,14 +15,20 @@ export function createKeybindManager({ actions = [], store, onChange }) {
 
   const savedBindings = store.get('keybinds.bindings', {}) || {};
   const bindings = {};
-  for (const action of actionList) {
-    const hasSaved = Object.prototype.hasOwnProperty.call(savedBindings, action.id);
-    if (hasSaved) {
-      bindings[action.id] = typeof savedBindings[action.id] === 'string' ? savedBindings[action.id] : null;
-    } else {
-      bindings[action.id] = action.defaultKeys[0] || null;
+  function safeKey(key, used) {
+    return isValidKeyId(key) && !isReservedKeyId(key) && !used.has(key) ? key : null;
+  }
+  function applyBindings(useSaved) {
+    const used = new Set();
+    for (const action of actionList) {
+      const saved = useSaved && Object.hasOwn(savedBindings, action.id);
+      const candidate = saved ? savedBindings[action.id] : action.defaultKeys[0];
+      const accepted = safeKey(candidate, used);
+      bindings[action.id] = accepted;
+      if (accepted) used.add(accepted);
     }
   }
+  applyBindings(true);
 
   let enabled = store.get('keybinds.enabled', true) !== false;
   let capturing = false;
@@ -60,12 +66,18 @@ export function createKeybindManager({ actions = [], store, onChange }) {
       return { ...bindings };
     },
     defaults() {
-      return Object.fromEntries(actionList.map((action) => [action.id, action.defaultKeys[0] || null]));
+      const used = new Set();
+      return Object.fromEntries(actionList.map((action) => {
+        const key = safeKey(action.defaultKeys[0], used);
+        if (key) used.add(key);
+        return [action.id, key];
+      }));
     },
     // Assigns a key without ever overwriting another action.
     assign(actionId, keyId) {
       const action = actionList.find((entry) => entry.id === actionId);
-      if (!action || !keyId) return { status: 'invalid' };
+      if (!action || !isValidKeyId(keyId)) return { status: 'invalid' };
+      if (isReservedKeyId(keyId)) return { status: 'reserved' };
       const owner = findConflict(keyId, actionId);
       if (owner) return { status: 'duplicate', owner };
       if (bindings[actionId] === keyId) return { status: 'unchanged' };
@@ -79,7 +91,7 @@ export function createKeybindManager({ actions = [], store, onChange }) {
       persist();
     },
     restoreDefaults() {
-      for (const action of actionList) bindings[action.id] = action.defaultKeys[0] || null;
+      Object.assign(bindings, this.defaults());
       persist();
     },
     // Returns the action a keyboard event should trigger, or null.

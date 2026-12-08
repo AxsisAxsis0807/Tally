@@ -172,6 +172,11 @@ export function createHeader(options) {
     el('div', { class: 'mui-header__actions' }, [langWrap, themeButton, gearButton]),
   ]);
 
+  menuButton.dataset.muiFocus = 'menu';
+  toolsLink.dataset.muiFocus = 'tools';
+  langButton.dataset.muiFocus = 'language';
+  themeButton.dataset.muiFocus = 'theme';
+  gearButton.dataset.muiFocus = 'general';
   return {
     element: header,
     destroy() {

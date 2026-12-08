@@ -8,7 +8,8 @@
 //   config.actions[{ id, labelKey, defaultKeys, handler? }]
 //   config.strings{ ja|en|ko|zh|es: { key: text } }
 //   config.generalSettings[{ id, title|titleKey, render(container, api) }]
-//   config.slots  { tool?(el), footer?(el) }
+//   config.slots  { tool?(el|shadowRoot), footer?(el), isolated? }
+//   config.toolSettings { defaults, validate(path, value) }
 //
 // This module must never import TOOL_CONFIG, TOOL_UI or TOOL_CORE.
 import { el, clear } from './core/dom.js';
@@ -53,6 +54,7 @@ function normalizeConfig(raw) {
     strings: config.strings || {},
     generalSettings: Array.isArray(config.generalSettings) ? config.generalSettings : [],
     slots: config.slots || {},
+    toolSettings: config.toolSettings || null,
   };
 }
 
@@ -83,12 +85,19 @@ class MainUI {
 
     this.theme = resolveTheme(this.store.get('theme', null), win);
     this.keybinds = createKeybindManager({ actions: this.config.actions, store: this.store });
+    this.toolStore = this.config.toolSettings ? createStore({
+      namespace: this.config.storage.namespace, version: this.config.storage.version,
+      kind: 'tool', storage: this.storage, defaults: this.config.toolSettings.defaults || {},
+      validate: this.config.toolSettings.validate || (() => true),
+      onPersistError: () => this.notifySaveFailure(),
+    }) : null;
     this.obsMode = false;
 
     const t = this.i18n.t;
     this.ctx = {
       t,
       store: this.store,
+      toolStore: this.toolStore,
       keybinds: this.keybinds,
       actions: this.keybinds.actions,
       config: this.config,
@@ -111,6 +120,7 @@ class MainUI {
 
   mount(host) {
     if (!host) throw new Error('MAIN_UI: a mount element is required.');
+    if (this.root) this.destroy();
     this.host = host;
     this.obsMode = new URLSearchParams(this.win.location.search).get('obs') === 'true';
 
@@ -164,30 +174,30 @@ class MainUI {
 
   renderShell() {
     if (!this.shell) return;
-    if (this.headerHandle) {
-      this.headerHandle.destroy();
-      this.headerHandle = null;
-    }
-    clear(this.shell);
-
+    const active = this.doc.activeElement;
+    const oldHeader = this.headerHandle && this.headerHandle.element;
+    const oldFocus = oldHeader && oldHeader.contains(active) ? active.dataset.muiFocus : null;
+    if (this.headerHandle) this.headerHandle.destroy();
+    this.headerHandle = null;
     if (!this.obsMode) {
       this.headerHandle = createHeader({
-        t: this.i18n.t,
-        tool: this.config.tool,
-        theme: this.theme,
-        language: this.i18n.lang,
-        toolsHubUrl: this.config.links.toolsHubUrl,
+        t: this.i18n.t, tool: this.config.tool, theme: this.theme,
+        language: this.i18n.lang, toolsHubUrl: this.config.links.toolsHubUrl,
         onOpenMenu: (trigger) => this.openDrawer('left', trigger),
         onOpenGeneral: (trigger) => this.openDrawer('right', trigger),
         onToggleTheme: () => this.setTheme(this.theme === 'dark' ? 'light' : 'dark'),
         onLanguageChange: (code) => this.setLanguage(code),
         onUnavailable: (message) => this.notifier.notify(message),
       });
-      this.shell.appendChild(this.headerHandle.element);
+      this.shell.insertBefore(this.headerHandle.element, this.stage?.element || null);
+      if (oldFocus) this.headerHandle.element.querySelector(`[data-mui-focus="${oldFocus}"]`)?.focus();
     }
-
-    this.stage = createStage({ config: this.config });
-    this.shell.appendChild(this.stage.element);
+    // Stage and tool/footer slots are created once per mount. This preserves
+    // inputs, listeners, media state and host-owned subscriptions.
+    if (!this.stage) {
+      this.stage = createStage({ config: this.config });
+      this.shell.appendChild(this.stage.element);
+    }
     this.applyStage();
   }
 
@@ -302,7 +312,9 @@ class MainUI {
 
   destroy() {
     if (this.onKeyDown) this.win.removeEventListener('keydown', this.onKeyDown);
+    this.onKeyDown = null;
     if (this.onObsKeyDown) this.win.removeEventListener('keydown', this.onObsKeyDown);
+    this.onObsKeyDown = null;
     if (this.revealObsExit) {
       this.win.removeEventListener('pointermove', this.revealObsExit);
       this.win.removeEventListener('touchstart', this.revealObsExit);
@@ -317,7 +329,11 @@ class MainUI {
     }
     if (this.notifier) this.notifier.destroy();
     if (this.obsExitButton) this.obsExitButton.remove();
+    this.stage?.destroy?.();
     if (this.root) this.root.remove();
+    this.stage = null; this.root = null; this.shell = null;
+    this.drawers = null; this.notifier = null; this.headerHandle = null;
+    this.obsExitButton = null; this.revealObsExit = null;
   }
 }
 

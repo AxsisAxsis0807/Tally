@@ -51,7 +51,7 @@ const ui = createMainUI({
   ],
   strings: { ja: { 'tool.action.increment': '増やす' }, en: { /* ... */ } },
   generalSettings: [],                           // see below
-  slots: { tool: (el) => {}, footer: (el) => {} },
+  slots: { isolated: true, tool: (shadowRoot) => {}, footer: (el) => {} },
 });
 
 ui.mount(document.getElementById('app'));
@@ -63,6 +63,24 @@ ui.mount(document.getElementById('app'));
 * `defaultKeys` use the canonical ids produced by `core/keys.js`
   (`ArrowUp`, `Ctrl+Shift+KeyK`, `Numpad1`, …).
 * `strings` are merged over the shared dictionaries for that language.
+* `toolSettings` defines tool-owned persisted data: `{ defaults, validate(path, value) }`.
+  Registered sections receive `api.toolStore` with `get`, `set`, `update`, and
+  `subscribe`. It uses `<namespace>:tool:v<version>`, separate from shared
+  settings at `<namespace>:mainui:v<version>`. Define every supported field in
+  `defaults`; unknown fields are dropped on load. Return `false` from `validate`
+  for invalid ranges or enum values. A rejected field reverts to its default.
+* The `tool` and `footer` slot callbacks run once per mount and may return a
+  cleanup function called on `destroy`. Theme and language changes keep the
+  existing slot DOM, input state, listeners and playback state intact.
+* For tool content with its own CSS, set `slots.isolated: true`. The `tool`
+  callback then receives an open `ShadowRoot` instead of a light DOM element;
+  place the tool stylesheet inside that root. This keeps tool selectors from
+  changing the header or drawers and keeps shared styles out of tool controls.
+  The light DOM callback remains supported for hosts that already scope their
+  own styles. The Phase 1 Tally slot renders nothing.
+* Browser and OS reserved shortcuts are rejected when registering or restoring
+  bindings. A web page cannot handle global shortcuts while another app has
+  focus; the UI states this limitation.
 
 ### Registering tool display settings (right drawer)
 

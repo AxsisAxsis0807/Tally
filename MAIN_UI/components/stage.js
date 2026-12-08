@@ -7,10 +7,14 @@ const BACKGROUNDS = ['normal', 'transparent', 'green', 'blue'];
 
 export function createStage({ config }) {
   const slot = el('div', { class: 'mui-tool-slot' });
+  // Hosts can opt into Shadow DOM for full two-way style isolation.
+  const isolated = config.slots && config.slots.isolated === true;
+  const toolTarget = isolated ? slot.attachShadow({ mode: 'open' }) : slot;
+  let toolCleanup = null;
   const renderToolSlot = config.slots && config.slots.tool;
   if (typeof renderToolSlot === 'function') {
     try {
-      renderToolSlot(slot);
+      toolCleanup = renderToolSlot(toolTarget);
     } catch (error) {
       console.error('MAIN_UI: tool slot renderer failed', error);
     }
@@ -24,17 +28,21 @@ export function createStage({ config }) {
     attrs: { 'data-role': 'tool-panel' },
   }, [background, slot]);
 
+  let footerCleanup = null;
   const footer = el('div', { class: 'mui-footer-slot', attrs: { 'data-role': 'footer-slot' } });
   if (config.slots && typeof config.slots.footer === 'function') {
     try {
-      config.slots.footer(footer);
+      footerCleanup = config.slots.footer(footer);
     } catch (error) {
       console.error('MAIN_UI: footer slot renderer failed', error);
     }
   }
 
   const element = el('main', { class: 'mui-stage', dataset: { bg: 'normal', obs: 'off' } }, [panel, footer]);
-  return { element, panel, background, footer, slot };
+  return { element, panel, background, footer, slot, destroy() {
+    if (typeof toolCleanup === 'function') toolCleanup();
+    if (typeof footerCleanup === 'function') footerCleanup();
+  } };
 }
 
 // Decides which background may be shown where:

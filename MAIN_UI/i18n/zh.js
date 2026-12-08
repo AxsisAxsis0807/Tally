@@ -46,6 +46,7 @@ export default {
   'keybinds.restore': '恢复默认',
   'keybinds.duplicate': '该按键已分配给“{action}”。没有覆盖其他分配。',
   'keybinds.modifierOnly': '仅修饰键无法注册，请与其他按键组合。',
+  'keybinds.reserved': '这是浏览器或系统保留的快捷键。请选择其他按键。',
   'keybinds.pending': 'Phase 1 仅实现按键注册与保存，尚未连接到计数等操作。',
   'keybinds.osNote': '浏览器或系统保留的按键可能无效。网页无法实现其他应用或游戏获得焦点时的全局热键。',
   'keybinds.singleNote': '支持单键、Ctrl / Alt / Shift / Meta 组合以及小键盘按键。',

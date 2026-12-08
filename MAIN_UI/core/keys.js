@@ -103,7 +103,30 @@ export function shouldIgnoreKeyEvent(ev, target) {
   if (ev.isComposing || ev.keyCode === 229) return true;
   const node = target || ev.target;
   if (!node) return false;
-  if (node.isContentEditable) return true;
+  if (node.isContentEditable || (typeof node.closest === 'function' && node.closest('[contenteditable]:not([contenteditable="false"])')) ) return true;
   const tag = node.tagName ? node.tagName.toUpperCase() : '';
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+
+// Browser and OS shortcuts cannot be promised as controllable tool actions.
+// Block the common navigation, tab/window, editing and developer shortcuts.
+const RESERVED_CODES = new Set(['Escape', 'Tab', 'F1', 'F3', 'F4', 'F5', 'F6', 'F10', 'F11', 'F12']);
+const CTRL_META_CODES = new Set(['KeyA', 'KeyC', 'KeyF', 'KeyL', 'KeyN', 'KeyO', 'KeyP', 'KeyR', 'KeyS', 'KeyT', 'KeyV', 'KeyW', 'KeyX', 'KeyZ', 'Tab', 'Digit0', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9']);
+export function isValidKeyId(keyId) {
+  if (typeof keyId !== 'string' || keyId.length > 64) return false;
+  const parts = keyId.split('+');
+  const code = parts.pop();
+  if (!code || !/^(Key[A-Z]|Digit[0-9]|Numpad(?:[0-9]|Add|Subtract|Multiply|Divide|Decimal|Enter)|Arrow(?:Up|Down|Left|Right)|F(?:[1-9]|1[0-2])|Space|Enter|Backspace|Delete|Home|End|PageUp|PageDown|Insert|Escape|Tab|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash)$/.test(code)) return false;
+  return parts.every((part, index) => MODIFIER_ORDER.includes(part) && MODIFIER_ORDER.indexOf(part) === index);
+}
+export function isReservedKeyId(keyId) {
+  if (!isValidKeyId(keyId)) return true;
+  const parts = keyId.split('+');
+  const code = parts.pop();
+  const modifiers = new Set(parts);
+  if (RESERVED_CODES.has(code) || (code === 'Backspace' && !parts.length)) return true;
+  if ((modifiers.has('Ctrl') || modifiers.has('Meta')) && CTRL_META_CODES.has(code)) return true;
+  if (modifiers.has('Alt') && (code === 'F4' || code === 'Tab' || code === 'ArrowLeft' || code === 'ArrowRight')) return true;
+  if (modifiers.has('Meta')) return true; // OS-level Meta combinations vary by platform.
+  return false;
 }

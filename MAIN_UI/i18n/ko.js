@@ -46,6 +46,7 @@ export default {
   'keybinds.restore': '기본값으로 복원',
   'keybinds.duplicate': '이 키는 이미 “{action}”에 할당되어 있습니다. 다른 할당은 덮어쓰지 않았습니다.',
   'keybinds.modifierOnly': '수정 키만으로는 등록할 수 없습니다. 다른 키와 함께 눌러 주세요.',
+  'keybinds.reserved': '브라우저 또는 시스템 예약 단축키입니다. 다른 키를 선택하세요.',
   'keybinds.pending': 'Phase 1에서는 키 등록과 저장만 구현했습니다. 카운트 등 동작에는 연결되지 않았습니다.',
   'keybinds.osNote': '브라우저나 OS가 예약한 키는 동작하지 않을 수 있습니다. 다른 앱이나 게임 조작 중의 전역 단축키는 웹에서 지원되지 않습니다.',
   'keybinds.singleNote': '단일 키, Ctrl / Alt / Shift / Meta 조합, 숫자 키패드를 지원합니다.',
