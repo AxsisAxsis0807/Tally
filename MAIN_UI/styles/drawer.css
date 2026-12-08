@@ -1,0 +1,155 @@
+/* Shared drawer shell + menu rows. Left and right share every rule here. */
+.mui-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  background: rgba(15, 23, 42, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mui-motion) ease;
+}
+
+.mui-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mui-overlay--left {
+  justify-content: flex-start;
+}
+
+.mui-overlay--right {
+  justify-content: flex-end;
+}
+
+.mui-drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--mui-drawer-w), 88vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  background: var(--mui-bg-card);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.2);
+  outline: none;
+  transition: transform var(--mui-motion) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mui-overlay--left .mui-drawer {
+  transform: translateX(-100%);
+}
+
+.mui-overlay--right .mui-drawer {
+  transform: translateX(100%);
+}
+
+.mui-overlay.is-open .mui-drawer {
+  transform: translateX(0);
+}
+
+.mui-drawer__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--mui-space-1);
+  height: calc(var(--mui-header-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--mui-space-2) 0;
+  border-bottom: 1px solid var(--mui-border);
+}
+
+.mui-drawer__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--mui-space-1);
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mui-drawer__body {
+  flex: 1 1 auto;
+  padding: var(--mui-space-2) 0 calc(var(--mui-space-6) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mui-menu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mui-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mui-space-1);
+  width: 100%;
+  min-height: var(--mui-control-h);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mui-menu-item:hover {
+  background: var(--mui-bg-hover);
+}
+
+.mui-menu-item__main {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-2);
+  width: 100%;
+}
+
+.mui-menu-item__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.mui-menu-item__badge {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid var(--mui-border);
+  border-radius: 999px;
+  color: var(--mui-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.mui-menu-item__chevron {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  color: var(--mui-text-muted);
+}
+
+.mui-menu-item__reason {
+  color: var(--mui-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mui-menu-item.is-disabled {
+  color: var(--mui-text-muted);
+  cursor: default;
+}
+
+.mui-menu-item.is-disabled:hover {
+  background: transparent;
+}
+
+.mui-menu-divider {
+  height: 1px;
+  margin: var(--mui-space-2) var(--mui-space-4);
+  background: var(--mui-border);
+}

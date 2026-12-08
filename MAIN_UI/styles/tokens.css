@@ -1,0 +1,50 @@
+/* Design tokens. The only place colours, spacing, radii and motion are set.
+   --mui-accent is overridden per tool by the host configuration. */
+:root {
+  color-scheme: light;
+  --mui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", Roboto, Helvetica, Arial, sans-serif;
+
+  --mui-bg-page: #f8fafc;
+  --mui-bg-card: #ffffff;
+  --mui-bg-subtle: #f1f5f9;
+  --mui-bg-hover: #f1f5f9;
+  --mui-text: #0f172a;
+  --mui-text-muted: #64748b;
+  --mui-border: #e2e8f0;
+  --mui-border-strong: #cbd5e1;
+
+  --mui-accent: #64748b;
+  --mui-focus: #2563eb;
+  --mui-danger: #dc2626;
+
+  --mui-space-1: 4px;
+  --mui-space-2: 8px;
+  --mui-space-3: 12px;
+  --mui-space-4: 16px;
+  --mui-space-5: 24px;
+  --mui-space-6: 32px;
+
+  --mui-radius: 12px;
+  --mui-radius-sm: 8px;
+  --mui-control-h: 44px;
+  --mui-header-h: 56px;
+  --mui-drawer-w: 360px;
+  --mui-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --mui-motion: 220ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --mui-bg-page: #0f172a;
+  --mui-bg-card: #1e293b;
+  --mui-bg-subtle: #172033;
+  --mui-bg-hover: #263449;
+  --mui-text: #f1f5f9;
+  --mui-text-muted: #94a3b8;
+  --mui-border: #334155;
+  --mui-border-strong: #475569;
+  --mui-focus: #60a5fa;
+  --mui-danger: #f87171;
+  --mui-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+}

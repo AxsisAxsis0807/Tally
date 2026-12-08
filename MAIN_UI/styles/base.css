@@ -1,0 +1,162 @@
+/* Base layout: header, empty panel, footer slot, focus and motion policy. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--mui-bg-page);
+  color: var(--mui-text);
+  font-family: var(--mui-font);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+html.mui-scroll-lock,
+html.mui-scroll-lock body {
+  overflow: hidden;
+}
+
+.mui-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--mui-bg-page);
+  color: var(--mui-text);
+}
+
+.mui-shell {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mui-stage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--mui-space-4);
+  padding: var(--mui-space-5) var(--mui-space-6);
+  transition: background-color 160ms ease;
+}
+
+.mui-stage[data-bg="normal"] {
+  background-color: var(--mui-bg-page);
+}
+
+/* Checkerboard only marks "fully transparent" in a normal browser.
+   The OBS frame stays truly transparent. */
+.mui-stage[data-bg="transparent"] {
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, rgba(148, 163, 184, 0.16) 25%, transparent 25%, transparent 75%, rgba(148, 163, 184, 0.16) 75%),
+    linear-gradient(45deg, rgba(148, 163, 184, 0.16) 25%, transparent 25%, transparent 75%, rgba(148, 163, 184, 0.16) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.mui-stage[data-bg="green"] {
+  background-color: #00ff00;
+}
+
+.mui-stage[data-bg="blue"] {
+  background-color: #0000ff;
+}
+
+.mui-root.mui-obs .mui-stage[data-bg="transparent"] {
+  background-image: none;
+}
+
+.mui-panel {
+  min-height: 200px;
+  background: var(--mui-bg-card);
+  border: 1px solid var(--mui-border);
+  border-radius: var(--mui-radius);
+  box-shadow: var(--mui-shadow-card);
+  transition: opacity 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.mui-panel[data-enabled="off"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Empty by design in Phase 1: TOOL_UI renders nothing. */
+.mui-tool-slot {
+  min-height: 0;
+}
+
+/* Insertion point for the future shared footer/ad slot. No label, no card. */
+.mui-footer-slot {
+  flex: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mui-focus);
+  outline-offset: 2px;
+}
+
+.mui-icon-btn[hidden] {
+  display: none;
+}
+
+.mui-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--mui-control-h);
+  height: var(--mui-control-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mui-radius-sm);
+  background: transparent;
+  color: var(--mui-text-muted);
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.mui-icon-btn:hover {
+  background: var(--mui-bg-hover);
+  color: var(--mui-text);
+}
+
+.mui-icon-wrap {
+  display: inline-flex;
+}
+
+.mui-icon {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mui-root *,
+  .mui-root *::before,
+  .mui-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.mui-root[data-motion="off"] *,
+.mui-root[data-motion="off"] *::before,
+.mui-root[data-motion="off"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}

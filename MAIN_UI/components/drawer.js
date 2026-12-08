@@ -1,0 +1,153 @@
+// Shared drawer used by both sides. Left and right share exactly the same
+// open/close, focus and spacing behaviour; only the side and the views differ.
+import { el, clear } from '../core/dom.js';
+import { icon } from '../core/icons.js';
+import { handleFocusTrap } from '../core/a11y.js';
+
+let openDrawers = 0;
+
+function lockScroll(locked) {
+  openDrawers = Math.max(0, openDrawers + (locked ? 1 : -1));
+  document.documentElement.classList.toggle('mui-scroll-lock', openDrawers > 0);
+}
+
+export function createDrawer({ host, side, t, views, rootId }) {
+  let stack = [rootId];
+  let isOpen = false;
+  let opener = null;
+
+  const title = el('h2', { class: 'mui-drawer__title', id: `mui-drawer-title-${side}` });
+  const backButton = el('button', {
+    class: 'mui-icon-btn mui-drawer__back',
+    type: 'button',
+    attrs: { 'aria-label': t('menu.back'), title: t('menu.back') },
+  }, icon('chevronLeft'));
+  const closeButton = el('button', {
+    class: 'mui-icon-btn mui-drawer__close',
+    type: 'button',
+    attrs: { 'aria-label': t('menu.close'), title: t('menu.close') },
+  }, icon('x'));
+  const body = el('div', { class: 'mui-drawer__body' });
+
+  const panel = el('div', {
+    class: 'mui-drawer',
+    attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': title.id, tabindex: '-1' },
+  }, [
+    el('div', { class: 'mui-drawer__head' }, [backButton, title, closeButton]),
+    body,
+  ]);
+
+  const overlay = el('div', { class: `mui-overlay mui-overlay--${side}`, dataset: { side } }, panel);
+  overlay.setAttribute('inert', '');
+  overlay.setAttribute('aria-hidden', 'true');
+  host.appendChild(overlay);
+
+  // Escape closes from anywhere, even if focus was moved out of the panel by
+  // a re-render. Tab trapping stays on the panel.
+  const onDocumentKeyDown = (ev) => {
+    if (!isOpen || ev.key !== 'Escape') return;
+    ev.preventDefault();
+    api.close();
+  };
+  document.addEventListener('keydown', onDocumentKeyDown);
+
+  const api = {
+    get isOpen() {
+      return isOpen;
+    },
+    get currentView() {
+      return stack[stack.length - 1];
+    },
+    open(trigger) {
+      if (isOpen) return;
+      opener = trigger || document.activeElement;
+      stack = [rootId];
+      isOpen = true;
+      overlay.removeAttribute('inert');
+      overlay.removeAttribute('aria-hidden');
+      overlay.classList.add('is-open');
+      lockScroll(true);
+      render();
+      panel.focus();
+    },
+    close() {
+      if (!isOpen) return;
+      isOpen = false;
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('inert', '');
+      overlay.setAttribute('aria-hidden', 'true');
+      lockScroll(false);
+      if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+        opener.focus();
+      }
+      opener = null;
+    },
+    goto(id) {
+      if (!views[id]) return;
+      if (stack[stack.length - 1] === id) return;
+      stack.push(id);
+      render();
+      panel.focus();
+    },
+    back() {
+      if (stack.length > 1) {
+        stack.pop();
+        render();
+        panel.focus();
+      } else {
+        api.close();
+      }
+    },
+    refresh() {
+      if (!isOpen) return;
+      const activeView = stack[stack.length - 1];
+      stack = [rootId, activeView].filter((value, index, list) => list.indexOf(value) === index);
+      render();
+    },
+    destroy() {
+      if (typeof viewCleanup === 'function') viewCleanup();
+      viewCleanup = null;
+      document.removeEventListener('keydown', onDocumentKeyDown);
+      if (isOpen) lockScroll(false);
+      overlay.remove();
+    },
+  };
+
+  let viewCleanup = null;
+
+  function render() {
+    if (typeof viewCleanup === 'function') {
+      viewCleanup();
+      viewCleanup = null;
+    }
+    const viewId = stack[stack.length - 1];
+    const view = views[viewId];
+    if (!view) return;
+    title.textContent = typeof view.title === 'function' ? view.title() : view.title || '';
+    backButton.hidden = stack.length < 2;
+    backButton.setAttribute('aria-label', t('menu.back'));
+    backButton.title = t('menu.back');
+    closeButton.setAttribute('aria-label', t('menu.close'));
+    closeButton.title = t('menu.close');
+    clear(body);
+    const result = view.render(body, api);
+    viewCleanup = typeof result === 'function' ? result : null;
+    body.scrollTop = 0;
+  }
+
+  backButton.addEventListener('click', () => api.back());
+  closeButton.addEventListener('click', () => api.close());
+
+  overlay.addEventListener('mousedown', (ev) => {
+    if (ev.target === overlay) api.close();
+  });
+  overlay.addEventListener('click', (ev) => {
+    if (ev.target === overlay) ev.preventDefault();
+  });
+
+  overlay.addEventListener('keydown', (ev) => {
+    handleFocusTrap(ev, panel);
+  });
+
+  return api;
+}

@@ -1,0 +1,100 @@
+/* Responsive adjustments. The header order never changes and no icon or
+   control is removed on small screens; only spacing and label length shrink. */
+@media (max-width: 767px) {
+  .mui-stage {
+    gap: var(--mui-space-3);
+    padding: var(--mui-space-3);
+  }
+}
+
+@media (max-width: 600px) {
+  .mui-header {
+    gap: var(--mui-space-1);
+    padding: 0 10px;
+  }
+
+  .mui-header__menu {
+    margin-left: -6px;
+  }
+
+  .mui-logo {
+    font-size: 19px;
+  }
+
+  .mui-tool-name {
+    max-width: 92px;
+    font-size: 15px;
+  }
+
+  .mui-tools-link {
+    max-width: 108px;
+    overflow: hidden;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+
+  .mui-tools-link__full {
+    display: none;
+  }
+
+  .mui-tools-link__short {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .mui-header__actions {
+    gap: 0;
+  }
+
+  .mui-row,
+  .mui-action-row {
+    padding-right: var(--mui-space-3);
+    padding-left: var(--mui-space-3);
+  }
+
+  .mui-section-title,
+  .mui-note {
+    margin-right: var(--mui-space-3);
+    margin-left: var(--mui-space-3);
+  }
+
+  .mui-select {
+    max-width: 150px;
+  }
+
+  .mui-slider {
+    width: 96px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mui-header {
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  .mui-tool-name {
+    max-width: 64px;
+  }
+
+  .mui-tools-link {
+    max-width: 84px;
+  }
+
+  .mui-slider {
+    width: 84px;
+  }
+
+  .mui-select {
+    max-width: 132px;
+  }
+}
+
+/* Landscape phones: keep the header height and let only the drawer scroll. */
+@media (max-height: 520px) {
+  .mui-drawer__head {
+    height: calc(var(--mui-header-h) + env(safe-area-inset-top));
+  }
+}

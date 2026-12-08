@@ -1,0 +1,8 @@
+/* MAIN_UI style entry. Link this single file from the host page:
+   <link rel="stylesheet" href="./MAIN_UI/styles/index.css" /> */
+@import url('./tokens.css');
+@import url('./base.css');
+@import url('./header.css');
+@import url('./drawer.css');
+@import url('./settings.css');
+@import url('./responsive.css');
