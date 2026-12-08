@@ -1,7 +1,6 @@
 export default {
   'header.openMenu': 'メニューを開く',
   'header.otherTools': 'その他のツール',
-  'header.otherToolsShort': 'その他',
   'header.language': '言語',
   'header.themeToDark': 'ダークテーマに切り替え',
   'header.themeToLight': 'ライトテーマに切り替え',
@@ -23,6 +22,7 @@ export default {
   'status.unconnected': '未接続',
   'status.notAvailableYet': 'この操作はまだ接続されていません。',
   'status.savedAutomatically': '変更は自動保存されます。',
+  'status.saveFailed': '設定を保存できませんでした。この画面での操作は続けられますが、ブラウザには保存されません。',
 
   'settings.title': '設定',
   'settings.keybinds': 'キー割り当て',
@@ -68,9 +68,12 @@ export default {
   'broadcast.standbyHint': '出現時に0.3秒でフェードインします。',
   'broadcast.autoHide': '自動格納',
   'broadcast.autoHideHint': '完了後3.5秒で格納します。',
-  'broadcast.live': '背景とパネルの設定は、この共通外枠に反映されます。',
+  'broadcast.live': '背景とパネルの設定は、プレビューと配信表示に反映されます。',
   'broadcast.deferred': '文字色・サイズ・スタンバイ・自動格納は値のみ保存し、固有機能に接続するまで反映しません。',
   'broadcast.modeNote': '配信モードと背景の選択は独立した設定です。',
+  'broadcast.previewLabel': '背景のプレビュー（この画面だけの確認用）',
+  'broadcast.applyToNormal': '通常画面にも適用',
+  'broadcast.applyToNormalHint': 'オフのとき、この背景は配信表示（OBS）だけに使われ、通常の利用画面はテーマの背景のままです。',
 
   'sound.mute': 'ミュート',
   'sound.volume': '音量',

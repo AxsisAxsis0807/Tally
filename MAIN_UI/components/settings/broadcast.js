@@ -1,7 +1,10 @@
-// Broadcast display settings. Background + panel are applied to the shared
-// frame; everything that needs tool content is stored with an explicit
-// "not connected" status.
+// Broadcast display settings. The chosen background is previewed here and
+// applied to the broadcast display; applying it to the normal screen is a
+// separate, explicit switch so the normal screen never changes by surprise.
+import { el } from '../../core/dom.js';
 import { note, sectionHeading, selectRow, toggleRow, sliderRow, colorRow } from '../controls.js';
+
+const BACKGROUNDS = ['normal', 'transparent', 'green', 'blue'];
 
 export function renderBroadcast(body, ctx) {
   const { t, store, applyStage } = ctx;
@@ -11,6 +14,19 @@ export function renderBroadcast(body, ctx) {
     applyStage();
   };
   const deferred = t('status.unconnected');
+  const currentBackground = () =>
+    (BACKGROUNDS.includes(value('screenBackground')) ? value('screenBackground') : 'normal');
+
+  // A background can be checked here without touching the normal screen.
+  const preview = el('div', {
+    class: 'mui-preview__screen',
+    dataset: { bg: currentBackground() },
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const previewBlock = el('div', { class: 'mui-preview' }, [
+    preview,
+    el('span', { class: 'mui-preview__label', text: t('broadcast.previewLabel') }),
+  ]);
 
   body.append(
     selectRow({
@@ -23,7 +39,17 @@ export function renderBroadcast(body, ctx) {
         { value: 'green', label: t('broadcast.bg.green') },
         { value: 'blue', label: t('broadcast.bg.blue') },
       ],
-      onChange: (next) => set({ screenBackground: next }),
+      onChange: (next) => {
+        preview.dataset.bg = next;
+        set({ screenBackground: next });
+      },
+    }),
+    previewBlock,
+    toggleRow({
+      label: t('broadcast.applyToNormal'),
+      hint: t('broadcast.applyToNormalHint'),
+      checked: value('applyToNormalView'),
+      onChange: (next) => set({ applyToNormalView: next }),
     }),
     toggleRow({
       label: t('broadcast.panel'),

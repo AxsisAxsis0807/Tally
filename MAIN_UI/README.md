@@ -69,12 +69,17 @@ ui.mount(document.getElementById('app'));
 ```js
 generalSettings: [{
   id: 'history',
-  title: 'History',                                  // or titleKey: 'tool.history'
+  titleKey: 'tool.section.history',                  // or title: 'History'
   render(container, api) {                           // api: goto/back/close, t, store, ...
     container.appendChild(/* your rows, using MAIN_UI controls */);
   },
 }]
 ```
+
+`titleKey` is looked up in the shared + tool dictionaries on every render, so
+the list row and the page title both follow a language switch. A literal
+`title` (string or function) keeps working and is used as the fallback when the
+key is not translated for the current language.
 
 Returning a function from `render` registers a teardown callback. A tool that
 registers nothing shows an honest empty note instead of placeholder rows.
@@ -110,13 +115,30 @@ accent colour or action id.
 `TOOL_CONFIG`, `TOOL_UI` or `TOOL_CORE`; the host passes everything through
 the config object and the `slots` renderers.
 
+## Broadcast background vs. the normal screen
+
+The centre panel is a frame with a background layer (`mui-panel__bg`) and a
+content layer (`mui-tool-slot`). “Panel opacity” fades **only the background
+layer**, so tool content stays at 100% even at 0%.
+
+`broadcast.screenBackground` belongs to the broadcast display. In a normal
+browser the stage keeps the theme background unless the user turns on
+“Apply to the normal screen too” (`broadcast.applyToNormalView`, default off);
+the settings page shows a preview of the chosen background either way. On a
+`?obs=true` display the chosen background is always used.
+
+With `transparent` on an OBS display, `html`, `body`, the root and the stage are
+given no background at all (`html.mui-obs-transparent`). The transparency
+checkerboard is only ever drawn in a normal browser.
+
 ## Persistence
 
 One versioned key: `<namespace>:mainui:v<version>`. Saved objects are merged
 onto the defaults, unknown keys are ignored and corrupt payloads fall back to
-defaults. A blocked or full `localStorage` degrades to memory without throwing.
-Settings are per origin/per site; syncing between an OBS browser source and a
-normal browser is not claimed.
+defaults. A blocked or full `localStorage` degrades to memory without throwing,
+and every failed write shows `status.saveFailed` in the current language so a
+save is never mistaken for a success. Settings are per origin/per site;
+syncing between an OBS browser source and a normal browser is not claimed.
 
 ## Deliberate Phase 1 limitations
 
@@ -125,8 +147,10 @@ normal browser is not claimed.
   applied (shown as “not connected” in the UI).
 * Broadcast mode, OBS URL copy, remote control, external triggers and
   integrations are disabled/“not connected” with a visible reason.
-* `?obs=true` renders a display-only frame with an exit control; no data is
-  received and `?remote` / `?trigger` are not implemented.
+* `?obs=true` renders a display-only frame: no header, no notice toasts and no
+  permanently drawn control (so nothing leaks into the capture). Esc leaves the
+  display, and a pointer movement or focus reveals the exit button for a normal
+  browser. No data is received and `?remote` / `?trigger` are not implemented.
 * Privacy policy content is not written; only the entry point exists.
 * Global hotkeys while another application is focused are impossible on the
   web and are not claimed.

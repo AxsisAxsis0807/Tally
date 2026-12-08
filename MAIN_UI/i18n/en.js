@@ -1,7 +1,6 @@
 export default {
   'header.openMenu': 'Open menu',
   'header.otherTools': 'Other tools',
-  'header.otherToolsShort': 'Tools',
   'header.language': 'Language',
   'header.themeToDark': 'Switch to dark theme',
   'header.themeToLight': 'Switch to light theme',
@@ -23,6 +22,7 @@ export default {
   'status.unconnected': 'Not connected',
   'status.notAvailableYet': 'This action is not connected yet.',
   'status.savedAutomatically': 'Changes are saved automatically.',
+  'status.saveFailed': 'Settings could not be saved. You can keep using this screen, but nothing is stored in this browser.',
 
   'settings.title': 'Settings',
   'settings.keybinds': 'Key bindings',
@@ -68,9 +68,12 @@ export default {
   'broadcast.standbyHint': 'Fades in over 0.3 s when content appears.',
   'broadcast.autoHide': 'Auto-hide',
   'broadcast.autoHideHint': 'Hides 3.5 s after completion.',
-  'broadcast.live': 'Background and panel settings apply to this shared frame.',
+  'broadcast.live': 'Background and panel settings apply to the preview and the broadcast display.',
   'broadcast.deferred': 'Text colour, size, standby and auto-hide are stored only and are not applied until tool features are connected.',
   'broadcast.modeNote': 'Broadcast mode and the background choice are independent settings.',
+  'broadcast.previewLabel': 'Background preview (this screen only)',
+  'broadcast.applyToNormal': 'Apply to the normal screen too',
+  'broadcast.applyToNormalHint': 'When off, this background is used only for the broadcast display (OBS); the normal screen keeps the theme background.',
 
   'sound.mute': 'Mute',
   'sound.volume': 'Volume',

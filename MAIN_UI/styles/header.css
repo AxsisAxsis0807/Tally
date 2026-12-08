@@ -27,6 +27,9 @@
 
 .mui-tool-name {
   flex: 0 1 auto;
+  /* Shrinks first so every header action stays on screen, whatever the name
+     length. Never removed, never wrapped: truncated with an ellipsis. */
+  min-width: 0;
   max-width: 160px;
   overflow: hidden;
   color: var(--mui-text);
@@ -39,10 +42,10 @@
 
 .mui-tools-link {
   display: inline-flex;
-  flex: 0 1 auto;
+  /* Never shrinks: the label is always shown in full, in every language. */
+  flex: none;
   align-items: center;
-  min-width: 0;
-  min-height: 32px;
+  min-height: var(--mui-control-h);
   padding: 6px 8px;
   border: 0;
   border-radius: var(--mui-radius-sm);
@@ -65,8 +68,8 @@
   opacity: 0.72;
 }
 
-.mui-tools-link__short {
-  display: none;
+.mui-tools-link__label {
+  white-space: nowrap;
 }
 
 .mui-header__spacer {
@@ -122,7 +125,7 @@
   justify-content: space-between;
   gap: var(--mui-space-3);
   width: 100%;
-  min-height: 40px;
+  min-height: var(--mui-control-h);
   padding: 8px 10px;
   border: 0;
   border-radius: var(--mui-radius-sm);

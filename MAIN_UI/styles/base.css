@@ -79,23 +79,52 @@ html.mui-scroll-lock body {
   background-image: none;
 }
 
+/* OBS capture with a transparent background: no opaque surface may remain on
+   html, body, the root or the stage. The checkerboard above is a normal-browser
+   aid only and is removed by the rule just above (UI-04). */
+html.mui-obs-transparent,
+html.mui-obs-transparent body,
+html.mui-obs-transparent .mui-root {
+  background: transparent;
+}
+
+html.mui-obs-transparent .mui-stage {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* The panel itself paints nothing. The background lives on its own layer so
+   its opacity can reach 0% while tool content stays fully opaque (UI-03). */
 .mui-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 200px;
+  border-radius: var(--mui-radius);
+}
+
+.mui-panel__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   background: var(--mui-bg-card);
   border: 1px solid var(--mui-border);
-  border-radius: var(--mui-radius);
+  border-radius: inherit;
   box-shadow: var(--mui-shadow-card);
   transition: opacity 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
-.mui-panel[data-enabled="off"] {
+.mui-panel[data-enabled="off"] .mui-panel__bg {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
 
-/* Empty by design in Phase 1: TOOL_UI renders nothing. */
+/* Empty by design in Phase 1: TOOL_UI renders nothing. Content always sits
+   above the background layer and never inherits its opacity. */
 .mui-tool-slot {
+  position: relative;
+  z-index: 1;
   min-height: 0;
 }
 

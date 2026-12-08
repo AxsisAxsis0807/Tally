@@ -5,7 +5,7 @@ import { note, row, sectionHeading, selectRow, badge } from '../controls.js';
 import { menuItem } from '../menu-list.js';
 
 export function renderGeneral(body, ctx, api) {
-  const { t, store, config, i18n, theme, setLanguage, setTheme } = ctx;
+  const { t, store, config, i18n, theme, setLanguage, setTheme, resolveSectionTitle } = ctx;
   const sections = config.generalSettings || [];
 
   body.append(
@@ -34,7 +34,7 @@ export function renderGeneral(body, ctx, api) {
     const list = el('div', { class: 'mui-menu-list' });
     for (const section of sections) {
       list.appendChild(menuItem({
-        label: typeof section.title === 'function' ? section.title() : section.title || section.id,
+        label: resolveSectionTitle(section),
         chevron: true,
         onClick: () => api.goto(`tool:${section.id}`),
       }));

@@ -217,11 +217,13 @@ test('broadcast background applies to the shared frame', () => {
   const { doc, ui } = makeEnv(ALT_CONFIG);
   const stage = doc.querySelector('.mui-stage');
   assert.equal(stage.dataset.bg, 'normal');
-  ui.store.set({ broadcast: { screenBackground: 'green', panelEnabled: false, panelOpacity: 45 } });
+  ui.store.set({
+    broadcast: { screenBackground: 'green', applyToNormalView: true, panelEnabled: false, panelOpacity: 45 },
+  });
   ui.applyStage();
   assert.equal(stage.dataset.bg, 'green');
   assert.equal(doc.querySelector('.mui-panel').dataset.enabled, 'off');
-  assert.equal(doc.querySelector('.mui-panel').style.opacity, '0.45');
+  assert.equal(doc.querySelector('.mui-panel__bg').style.opacity, '0.45');
   ui.destroy();
 });
 

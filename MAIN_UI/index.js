@@ -23,7 +23,7 @@ import { createNotifier } from './components/toast.js';
 import { createStage, applyBroadcastSettings } from './components/stage.js';
 import { createDrawer } from './components/drawer.js';
 import { buildMenuViews } from './components/menu-drawer.js';
-import { buildGeneralViews } from './components/general-drawer.js';
+import { buildGeneralViews, resolveSectionTitle } from './components/general-drawer.js';
 
 export const MAIN_UI_VERSION = '1.0.0';
 
@@ -69,6 +69,8 @@ class MainUI {
       version: this.config.storage.version,
       storage: this.storage,
       defaults: DEFAULT_SETTINGS,
+      // A failed write must never look like a successful save.
+      onPersistError: () => this.notifySaveFailure(),
     });
 
     const savedLanguage = this.store.get('language', null);
@@ -97,6 +99,9 @@ class MainUI {
       applyStage: () => this.applyStage(),
       applyMotion: () => this.applyMotion(),
       notify: (message) => this.notifier && this.notifier.notify(message),
+      // Tool display sections may name themselves with titleKey; resolved on
+      // every render so a language switch reaches list and page title.
+      resolveSectionTitle: (section) => resolveSectionTitle(section, t),
       resolveActionLabel: (action) => {
         if (action && action.labelKey && this.i18n.has(action.labelKey)) return t(action.labelKey);
         return (action && (action.id || action.labelKey)) || '';
@@ -147,6 +152,16 @@ class MainUI {
     return this;
   }
 
+  // Shown on every failed write, in the current language. Repeated failures
+  // (a slider drag, for example) collapse into one notice.
+  notifySaveFailure() {
+    if (!this.notifier) return;
+    const now = Date.now();
+    if (this.lastSaveWarningAt && now - this.lastSaveWarningAt < 4000) return;
+    this.lastSaveWarningAt = now;
+    this.notifier.notify(this.i18n.t('status.saveFailed'));
+  }
+
   renderShell() {
     if (!this.shell) return;
     if (this.headerHandle) {
@@ -177,7 +192,17 @@ class MainUI {
   }
 
   applyStage() {
-    applyBroadcastSettings(this.stage, this.store.get('broadcast', {}));
+    if (!this.stage) return;
+    const result = applyBroadcastSettings(this.stage, this.store.get('broadcast', {}), {
+      obsMode: this.obsMode,
+    });
+    // A transparent broadcast display must not keep an opaque html/body/root
+    // behind the capture. Only the OBS display drops them; the normal browser
+    // keeps its themed page and its transparency checkerboard.
+    this.doc.documentElement.classList.toggle(
+      'mui-obs-transparent',
+      Boolean(result.obsMode && result.applied === 'transparent'),
+    );
   }
 
   applyMotion() {
@@ -227,30 +252,64 @@ class MainUI {
       ev.preventDefault();
       if (typeof action.handler === 'function') {
         action.handler(ev);
-      } else {
+      } else if (!this.obsMode) {
+        // A broadcast capture must not show a notice nobody asked for.
         this.notifier.notify(this.i18n.t('status.notAvailableYet'));
       }
     };
     this.win.addEventListener('keydown', this.onKeyDown);
   }
 
+  // The OBS display is a capture: nothing may be drawn into it permanently.
+  // The exit control is therefore invisible until the user moves a pointer or
+  // focuses it, and Esc always leaves without painting anything.
   renderObsExit() {
     const button = el('button', {
       class: 'mui-obs-exit',
       type: 'button',
       text: this.i18n.t('obs.exit'),
+      attrs: { title: this.i18n.t('obs.exit') },
     });
-    button.addEventListener('click', () => {
-      const url = new URL(this.win.location.href);
-      url.searchParams.delete('obs');
-      this.win.location.replace(url.toString());
-    });
+    button.addEventListener('click', () => this.exitObsMode());
     this.root.appendChild(button);
     this.obsExitButton = button;
+
+    this.revealObsExit = () => {
+      button.classList.add('is-visible');
+      if (this.obsExitTimer) clearTimeout(this.obsExitTimer);
+      this.obsExitTimer = setTimeout(() => {
+        button.classList.remove('is-visible');
+        this.obsExitTimer = null;
+      }, 2600);
+    };
+    button.addEventListener('focus', this.revealObsExit);
+    this.win.addEventListener('pointermove', this.revealObsExit);
+    this.win.addEventListener('touchstart', this.revealObsExit);
+
+    this.onObsKeyDown = (ev) => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      this.exitObsMode();
+    };
+    this.win.addEventListener('keydown', this.onObsKeyDown);
+  }
+
+  exitObsMode() {
+    const url = new URL(this.win.location.href);
+    url.searchParams.delete('obs');
+    this.win.location.replace(url.toString());
   }
 
   destroy() {
     if (this.onKeyDown) this.win.removeEventListener('keydown', this.onKeyDown);
+    if (this.onObsKeyDown) this.win.removeEventListener('keydown', this.onObsKeyDown);
+    if (this.revealObsExit) {
+      this.win.removeEventListener('pointermove', this.revealObsExit);
+      this.win.removeEventListener('touchstart', this.revealObsExit);
+      if (this.obsExitTimer) clearTimeout(this.obsExitTimer);
+      this.obsExitTimer = null;
+    }
+    this.doc.documentElement.classList.remove('mui-obs-transparent');
     if (this.headerHandle) this.headerHandle.destroy();
     if (this.drawers) {
       this.drawers.left.destroy();

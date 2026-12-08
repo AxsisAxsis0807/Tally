@@ -1,7 +1,6 @@
 export default {
   'header.openMenu': 'Abrir menú',
   'header.otherTools': 'Otras herramientas',
-  'header.otherToolsShort': 'Herramientas',
   'header.language': 'Idioma',
   'header.themeToDark': 'Cambiar al tema oscuro',
   'header.themeToLight': 'Cambiar al tema claro',
@@ -23,6 +22,7 @@ export default {
   'status.unconnected': 'Sin conexión',
   'status.notAvailableYet': 'Esta acción aún no está conectada.',
   'status.savedAutomatically': 'Los cambios se guardan automáticamente.',
+  'status.saveFailed': 'No se pudo guardar la configuración. Puede seguir usando esta pantalla, pero no se guardará en el navegador.',
 
   'settings.title': 'Ajustes',
   'settings.keybinds': 'Atajos de teclado',
@@ -68,9 +68,12 @@ export default {
   'broadcast.standbyHint': 'Aparece con un fundido de 0,3 s.',
   'broadcast.autoHide': 'Ocultar automáticamente',
   'broadcast.autoHideHint': 'Se oculta 3,5 s después de completarse.',
-  'broadcast.live': 'El fondo y el panel se aplican a este marco compartido.',
+  'broadcast.live': 'El fondo y el panel se aplican a la vista previa y a la pantalla de emisión.',
   'broadcast.deferred': 'El color del texto, el tamaño, la espera y el ocultado solo se guardan y no se aplican hasta conectar las funciones.',
   'broadcast.modeNote': 'El modo emisión y el fondo son ajustes independientes.',
+  'broadcast.previewLabel': 'Vista previa del fondo (solo en esta pantalla)',
+  'broadcast.applyToNormal': 'Aplicar también a la pantalla normal',
+  'broadcast.applyToNormalHint': 'Desactivado, este fondo solo se usa en la pantalla de emisión (OBS); la pantalla normal mantiene el fondo del tema.',
 
   'sound.mute': 'Silenciar',
   'sound.volume': 'Volumen',

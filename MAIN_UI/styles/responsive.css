@@ -1,9 +1,19 @@
-/* Responsive adjustments. The header order never changes and no icon or
-   control is removed on small screens; only spacing and label length shrink. */
+/* Responsive adjustments. The header order never changes, nothing is removed
+   and no label is abbreviated: the tool name absorbs the missing space and
+   truncates, while the small-screen spacing and type scale tighten up. */
 @media (max-width: 767px) {
   .mui-stage {
     gap: var(--mui-space-3);
     padding: var(--mui-space-3);
+  }
+
+  .mui-header {
+    gap: var(--mui-space-2);
+    padding: 0 var(--mui-space-3);
+  }
+
+  .mui-tool-name {
+    max-width: 132px;
   }
 }
 
@@ -22,26 +32,14 @@
   }
 
   .mui-tool-name {
-    max-width: 92px;
+    max-width: 96px;
     font-size: 15px;
   }
 
+  /* Full label kept at every width; only its padding and size shrink. */
   .mui-tools-link {
-    max-width: 108px;
-    overflow: hidden;
     padding: 4px 6px;
-    font-size: 13px;
-  }
-
-  .mui-tools-link__full {
-    display: none;
-  }
-
-  .mui-tools-link__short {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    font-size: 12px;
   }
 
   .mui-header__actions {
@@ -69,18 +67,25 @@
   }
 }
 
-@media (max-width: 380px) {
+/* 360px-wide phones: padding and gaps tighten further, never the labels. */
+@media (max-width: 400px) {
   .mui-header {
     gap: 2px;
-    padding: 0 8px;
+    padding: 0 6px;
+  }
+
+  .mui-logo {
+    font-size: 18px;
   }
 
   .mui-tool-name {
-    max-width: 64px;
+    max-width: 72px;
+    font-size: 14px;
   }
 
   .mui-tools-link {
-    max-width: 84px;
+    padding: 4px;
+    font-size: 11.5px;
   }
 
   .mui-slider {
@@ -89,6 +94,12 @@
 
   .mui-select {
     max-width: 132px;
+  }
+}
+
+@media (max-width: 340px) {
+  .mui-tool-name {
+    max-width: 48px;
   }
 }
 

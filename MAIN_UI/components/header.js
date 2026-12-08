@@ -23,12 +23,12 @@ export function createHeader(options) {
   menuButton.addEventListener('click', (ev) => onOpenMenu(ev.currentTarget));
 
   const logo = el('span', { class: 'mui-logo', text: tool.logoText || '#', attrs: { 'aria-hidden': 'true' } });
-  const name = el('span', { class: 'mui-tool-name', text: tool.name });
+  // The full name is always rendered. A long name truncates with an ellipsis
+  // (title keeps the whole text) so the header actions never leave the screen.
+  const name = el('span', { class: 'mui-tool-name', text: tool.name, attrs: { title: tool.name } });
 
-  const toolsLabel = [
-    el('span', { class: 'mui-tools-link__full', text: t('header.otherTools') }),
-    el('span', { class: 'mui-tools-link__short', text: t('header.otherToolsShort'), attrs: { 'aria-hidden': 'true' } }),
-  ];
+  // Never abbreviated: small screens shrink spacing and the tool name instead.
+  const toolsLabel = el('span', { class: 'mui-tools-link__label', text: t('header.otherTools') });
 
   let toolsLink;
   if (toolsHubUrl) {

@@ -1,7 +1,6 @@
 export default {
   'header.openMenu': '메뉴 열기',
   'header.otherTools': '다른 도구',
-  'header.otherToolsShort': '도구',
   'header.language': '언어',
   'header.themeToDark': '다크 테마로 전환',
   'header.themeToLight': '라이트 테마로 전환',
@@ -23,6 +22,7 @@ export default {
   'status.unconnected': '미연결',
   'status.notAvailableYet': '이 작업은 아직 연결되지 않았습니다.',
   'status.savedAutomatically': '변경 사항은 자동으로 저장됩니다.',
+  'status.saveFailed': '설정을 저장하지 못했습니다. 이 화면에서는 계속 조작할 수 있지만 브라우저에는 저장되지 않습니다.',
 
   'settings.title': '설정',
   'settings.keybinds': '키 할당',
@@ -68,9 +68,12 @@ export default {
   'broadcast.standbyHint': '표시될 때 0.3초 동안 페이드인합니다.',
   'broadcast.autoHide': '자동 숨김',
   'broadcast.autoHideHint': '완료 후 3.5초 뒤에 숨깁니다.',
-  'broadcast.live': '배경과 패널 설정은 이 공통 프레임에 반영됩니다.',
+  'broadcast.live': '배경과 패널 설정은 미리보기와 방송 화면에 반영됩니다.',
   'broadcast.deferred': '글자 색, 크기, 대기 표시, 자동 숨김은 값만 저장되며 도구 기능이 연결될 때까지 반영되지 않습니다.',
   'broadcast.modeNote': '방송 모드와 배경 선택은 서로 독립된 설정입니다.',
+  'broadcast.previewLabel': '배경 미리보기(이 화면에서만 확인)',
+  'broadcast.applyToNormal': '일반 화면에도 적용',
+  'broadcast.applyToNormalHint': '끄면 이 배경은 방송 표시(OBS)에만 사용되고 일반 화면은 테마 배경을 유지합니다.',
 
   'sound.mute': '음소거',
   'sound.volume': '볼륨',

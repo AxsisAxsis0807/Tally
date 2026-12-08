@@ -6,6 +6,9 @@ export const DEFAULT_SETTINGS = {
   keybinds: { enabled: true, bindings: {} },
   broadcast: {
     screenBackground: 'normal', // normal | transparent | green | blue
+    // The broadcast background is applied to the normal screen only when the
+    // user explicitly asks for it; the normal screen keeps the theme by default.
+    applyToNormalView: false,
     panelEnabled: true,
     panelOpacity: 100,
     textColor: '#0F172A',
@@ -42,7 +45,7 @@ function mergeDeep(base, saved) {
   return out;
 }
 
-export function createStore({ namespace, version, storage, defaults = DEFAULT_SETTINGS }) {
+export function createStore({ namespace, version, storage, defaults = DEFAULT_SETTINGS, onPersistError }) {
   const key = storageKey(namespace, version);
   let state = mergeDeep(defaults, {});
   const listeners = new Set();
@@ -64,6 +67,15 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
       ok = storage.setItem(key, JSON.stringify(state));
     } catch {
       ok = false;
+    }
+    // The value is still applied in memory, but the caller must be able to
+    // tell the user that nothing was written to the browser.
+    if (!ok && typeof onPersistError === 'function') {
+      try {
+        onPersistError();
+      } catch {
+        // A failing listener must never break the settings update.
+      }
     }
     return ok;
   }

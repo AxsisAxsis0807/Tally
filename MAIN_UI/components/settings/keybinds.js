@@ -48,6 +48,10 @@ export function renderKeybinds(body, ctx) {
     const onKey = (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
+      // Auto-repeat from a held key must not register anything; only the first
+      // press counts. IME composition and modifier-only presses are already
+      // rejected by eventToKeyId().
+      if (ev.repeat) return;
       if (ev.key === 'Escape') {
         refresh(action.id);
         return;

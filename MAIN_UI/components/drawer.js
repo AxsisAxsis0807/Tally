@@ -98,10 +98,11 @@ export function createDrawer({ host, side, t, views, rootId }) {
         api.close();
       }
     },
+    // Re-renders the current view without touching the navigation stack, so a
+    // language/theme refresh keeps every level and "Back" returns one level up.
     refresh() {
       if (!isOpen) return;
-      const activeView = stack[stack.length - 1];
-      stack = [rootId, activeView].filter((value, index, list) => list.indexOf(value) === index);
+      if (!views[stack[stack.length - 1]]) stack = [rootId];
       render();
     },
     destroy() {

@@ -1,6 +1,8 @@
 # Tally Phase 1 報告書（共通UI基盤）
 
-版：1.0 ／ 対象：MAIN_UI（共通UI）のみ ／ 固有機能は未実装
+版：1.1 ／ 対象：MAIN_UI（共通UI）のみ ／ 固有機能は未実装
+
+初回監査 12 項目の修正内容と検証結果は `docs/PHASE1_FIX_REPORT.md` にまとめています。
 
 ## 1. 成果物
 
@@ -54,22 +56,26 @@
 | `08-dark-1280.png` | ダークテーマ |
 | `09-mobile-390-dark.png` | スマホ 390px |
 | `10-mobile-menu.png` | スマホ 390px 左ドロワー（縦スクロール可） |
-| `11-mobile-360-es.png` | 最狭 360px・スペイン語（ラベルは省略表示、操作は保持） |
+| `11-mobile-360-es.png` | 最狭 360px・スペイン語（ラベルは「Otras herramientas」と完全表記） |
 | `12-mobile-keybinds.png` | スマホ 360px キー割り当て（横はみ出しなし） |
 | `13-mobile-broadcast.png` | スマホ 360px 配信画面設定 |
+| `14-header-360-ja.png` | 360px・日本語（ヘッダー余白と文字サイズ最適化後） |
+| `15-panel-opacity-0.png` | パネル不透明度 0% でも中央コンテンツは不透明 |
+| `16-obs-transparent.png` | OBS 表示（透過背景・操作用UIは映像に含まれない） |
+| `17-mobile-broadcast-preview.png` | 390px 配信画面設定（背景プレビュー） |
 
 ## 4. 再現手順
 
 ```bash
 npm ci
 npm run dev     # http://localhost:5173
-npm test        # 26 checks
+npm test        # 42 checks
 npm run build
 ```
 
 ブラウザ確認：幅 360 / 390 / 430 / 768 / 1280 で通常画面 → ハンバーガー →
 設定 → 各詳細 → 戻る → Esc → 歯車 → 言語・テーマ → リロード。
-`?obs=true` で表示専用枠（終了ボタンあり）。
+`?obs=true` で表示専用枠（操作UIは映像に含めず、Esc またはポインタ移動で表示される退出ボタンで戻る）。
 
 ## 5. 未実装・制約（明示）
 

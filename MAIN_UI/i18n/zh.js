@@ -1,7 +1,6 @@
 export default {
   'header.openMenu': '打开菜单',
   'header.otherTools': '其他工具',
-  'header.otherToolsShort': '工具',
   'header.language': '语言',
   'header.themeToDark': '切换到深色主题',
   'header.themeToLight': '切换到浅色主题',
@@ -23,6 +22,7 @@ export default {
   'status.unconnected': '未连接',
   'status.notAvailableYet': '此操作尚未连接。',
   'status.savedAutomatically': '更改会自动保存。',
+  'status.saveFailed': '设置无法保存。您仍可继续在此画面操作，但不会保存到浏览器。',
 
   'settings.title': '设置',
   'settings.keybinds': '按键分配',
@@ -68,9 +68,12 @@ export default {
   'broadcast.standbyHint': '出现时以 0.3 秒淡入。',
   'broadcast.autoHide': '自动收起',
   'broadcast.autoHideHint': '完成后 3.5 秒收起。',
-  'broadcast.live': '背景和面板设置会反映在此共用外框上。',
+  'broadcast.live': '背景和面板设置会反映到预览和直播显示上。',
   'broadcast.deferred': '文字颜色、尺寸、待机出现与自动收起仅保存数值，在接入工具功能前不会生效。',
   'broadcast.modeNote': '直播模式与背景选择是互相独立的设置。',
+  'broadcast.previewLabel': '背景预览（仅在此画面确认）',
+  'broadcast.applyToNormal': '同时应用到普通画面',
+  'broadcast.applyToNormalHint': '关闭时，此背景仅用于直播显示（OBS），普通画面保持主题背景。',
 
   'sound.mute': '静音',
   'sound.volume': '音量',

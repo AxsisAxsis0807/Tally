@@ -82,6 +82,7 @@
 }
 
 .mui-switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   width: 46px;
@@ -112,10 +113,19 @@
   transform: translateX(18px);
 }
 
+/* Keeps the 46x28 switch looking the same while giving it a 48px-tall touch
+   target (the pseudo element belongs to the button, so it receives taps). */
+.mui-switch::after {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
+}
+
+
 .mui-select {
   max-width: 190px;
-  height: 40px;
-  min-height: 40px;
+  height: var(--mui-control-h);
+  min-height: var(--mui-control-h);
   padding: 0 8px;
   border: 1px solid var(--mui-border-strong);
   border-radius: var(--mui-radius-sm);
@@ -131,9 +141,11 @@
   gap: var(--mui-space-2);
 }
 
+/* 44px tall input keeps the thin track but a full-height touch target. */
 .mui-slider {
   width: 120px;
-  height: 28px;
+  height: var(--mui-control-h);
+  margin: 0;
   background: transparent;
   -webkit-appearance: none;
   appearance: none;
@@ -152,9 +164,9 @@
 }
 
 .mui-slider::-webkit-slider-thumb {
-  width: 16px;
-  height: 16px;
-  margin-top: -6px;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
   border: 1px solid rgba(15, 23, 42, 0.18);
   border-radius: 50%;
   background: var(--mui-accent);
@@ -163,8 +175,8 @@
 }
 
 .mui-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border: 1px solid rgba(15, 23, 42, 0.18);
   border-radius: 50%;
   background: var(--mui-accent);
@@ -179,8 +191,8 @@
 }
 
 .mui-color {
-  width: 40px;
-  height: 40px;
+  width: var(--mui-control-h);
+  height: var(--mui-control-h);
   padding: 2px;
   border: 1px solid var(--mui-border-strong);
   border-radius: var(--mui-radius-sm);
@@ -188,7 +200,7 @@
 }
 
 .mui-button {
-  min-height: 36px;
+  min-height: var(--mui-control-h);
   padding: 0 12px;
   border: 1px solid var(--mui-border-strong);
   border-radius: var(--mui-radius-sm);
@@ -314,12 +326,14 @@
   background: #334155;
 }
 
+/* OBS capture: the control is invisible until the user actually moves a
+   pointer or focuses it, so it is never part of the broadcast image. */
 .mui-obs-exit {
   position: fixed;
   top: calc(12px + env(safe-area-inset-top));
   right: 12px;
   z-index: 70;
-  min-height: 40px;
+  min-height: var(--mui-control-h);
   padding: 0 14px;
   border: 1px solid var(--mui-border-strong);
   border-radius: 999px;
@@ -328,10 +342,58 @@
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  opacity: 0.55;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
 }
 
-.mui-obs-exit:hover,
+.mui-obs-exit.is-visible,
 .mui-obs-exit:focus-visible {
-  opacity: 1;
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+/* Background preview inside the broadcast settings: a browser-only sample of
+   the chosen background, independent from the normal screen (UI-06). */
+.mui-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--mui-space-3);
+  padding: 10px var(--mui-space-4);
+  border-bottom: 1px solid var(--mui-border);
+}
+
+.mui-preview__screen {
+  flex: none;
+  width: 96px;
+  height: 54px;
+  border: 1px solid var(--mui-border-strong);
+  border-radius: var(--mui-radius-sm);
+}
+
+.mui-preview__screen[data-bg="normal"] {
+  background: var(--mui-bg-page);
+}
+
+.mui-preview__screen[data-bg="transparent"] {
+  background-color: var(--mui-bg-card);
+  background-image:
+    linear-gradient(45deg, rgba(148, 163, 184, 0.28) 25%, transparent 25%, transparent 75%, rgba(148, 163, 184, 0.28) 75%),
+    linear-gradient(45deg, rgba(148, 163, 184, 0.28) 25%, transparent 25%, transparent 75%, rgba(148, 163, 184, 0.28) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+
+.mui-preview__screen[data-bg="green"] {
+  background: #00ff00;
+}
+
+.mui-preview__screen[data-bg="blue"] {
+  background: #0000ff;
+}
+
+.mui-preview__label {
+  color: var(--mui-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
