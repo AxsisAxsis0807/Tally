@@ -20,11 +20,16 @@ export function createSafeStorage(win) {
     get available() { return readable && writable; },
     get readable() { return readable; },
     get writable() { return writable; },
+    // The store needs an explicit read result: null means a confirmed missing
+    // key, while ok:false means existing data may be hidden by an outage.
+    readItem(key) {
+      if (!backing) return { ok: false, value: null };
+      try { const value = backing.getItem(key); readable = true; return { ok: true, value }; }
+      catch { readable = false; return { ok: false, value: null }; }
+    },
     getItem(key) {
       if (pending.has(key)) return pending.get(key);
-      if (!backing) return null;
-      try { const value = backing.getItem(key); readable = true; return value; }
-      catch { readable = false; return null; }
+      return this.readItem(key).value;
     },
     setItem(key, value) {
       if (backing) {

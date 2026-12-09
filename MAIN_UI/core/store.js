@@ -53,8 +53,43 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
   function allowed(path, value) {
     try { return validate(path, value) !== false; } catch { return false; }
   }
+  function invalidPath(value, path = '', depth = 0, ancestors = new WeakSet()) {
+    if (depth > MAX_DEPTH || !allowed(path, value)) return path || '<root>';
+    if (value === null || typeof value !== 'object') {
+      return typeof value === 'undefined' || typeof value === 'function' || typeof value === 'symbol'
+        || typeof value === 'bigint' || typeof value === 'number' && !Number.isFinite(value)
+        ? path || '<root>' : null;
+    }
+    if (!Array.isArray(value) && !isPlainObject(value)) return path || '<root>';
+    if (ancestors.has(value)) return path || '<root>';
+    ancestors.add(value);
+    const entries = Object.entries(value);
+    if (entries.length > MAX_ENTRIES) return path || '<root>';
+    if (Array.isArray(value)) {
+      for (let i = 0; i < value.length; i++) {
+        if (!Object.hasOwn(value, i)) return path ? `${path}.${i}` : String(i);
+      }
+    }
+    for (const [entry, child] of entries) {
+      if (!Array.isArray(value) && !safeKey(entry)) return path ? `${path}.${entry}` : entry;
+      const childPath = path ? `${path}.${entry}` : entry;
+      const invalid = invalidPath(child, childPath, depth + 1, ancestors);
+      if (invalid) return invalid;
+    }
+    ancestors.delete(value);
+    return null;
+  }
+  function requireDefault(value, path = '') {
+    const bad = invalidPath(value, path);
+    if (bad) throw new Error(`MAIN_UI: invalid default at ${bad}`);
+  }
+  requireDefault(defaults);
+  for (const [path, template] of Object.entries(arrayItems)) {
+    if (!/^[a-zA-Z0-9_*.-]+$/.test(path)) throw new Error(`MAIN_UI: invalid array item path ${path}`);
+    requireDefault(template, `${path.replaceAll('*', '0')}.0`);
+  }
   function finalize(base, result, path) {
-    if (allowed(path, result)) return result;
+    if (!invalidPath(result, path)) return result;
     // A cross-field rule may turn false only after a child is normalized.
     // Revert the smallest changed part that restores the invariant.
     if (Array.isArray(result)) {
@@ -63,15 +98,22 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
         const trial = result.slice();
         if (fallback === undefined) trial.splice(i, 1);
         else trial[i] = fallback;
-        if (allowed(path, trial)) return trial;
+        if (!invalidPath(trial, path)) return trial;
+        if (i >= base.length) {
+          const withoutExtra = result.slice();
+          withoutExtra.splice(i, 1);
+          // A removal may change every following index, so validate the
+          // complete shifted array before accepting it.
+          if (!invalidPath(withoutExtra, path)) return withoutExtra;
+        }
       }
     } else if (isPlainObject(result)) {
       for (const entry of Object.keys(base)) {
         const trial = { ...result, [entry]: base[entry] };
-        if (allowed(path, trial)) return trial;
+        if (!invalidPath(trial, path)) return trial;
       }
     }
-    if (!allowed(path, base)) throw new Error(`MAIN_UI: invalid default at ${path || '<root>'}`);
+    requireDefault(base, path);
     return base;
   }
   function freeze(value, seen = new WeakSet()) {
@@ -81,7 +123,7 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     return Object.freeze(value);
   }
   function sanitize(base, input, path = '', depth = 0) {
-    if (depth > MAX_DEPTH) return base;
+    if (depth > MAX_DEPTH) { requireDefault(base, path); return base; }
     if (input !== undefined && !allowed(path, input)) input = undefined;
     if (Array.isArray(base)) {
       // Bound pathological payloads while keeping the healthy leading items.
@@ -114,47 +156,45 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
       }
       return finalize(base, result, path);
     }
-    if (input === undefined) return base;
+    if (input === undefined) { requireDefault(base, path); return base; }
     if (base === null) {
       // The shared nullable language/theme fields explicitly allow known strings.
       if (isShared && (path === 'language' || path === 'theme')) return input === null || typeof input === 'string' ? input : null;
       return input === null ? null : base;
     }
-    if (typeof input !== typeof base || input === null || typeof input === 'object') return base;
-    if (typeof input === 'number' && !Number.isFinite(input)) return base;
+    if (typeof input !== typeof base || input === null || typeof input === 'object') { requireDefault(base, path); return base; }
+    if (typeof input === 'number' && !Number.isFinite(input)) { requireDefault(base, path); return base; }
     return input;
   }
 
   let state = freeze(sanitize(defaults, undefined));
   let dirty = false;
+  let unresolved = false;
+  let readStatus = 'missing';
+  const journal = [];
   const listeners = new Set();
-  function read() {
-    // A failed write is newer than the old persisted copy. A later successful
-    // write clears this guard and permits explicit reloads again.
-    if (dirty) return;
-    let raw;
-    try { raw = storage.getItem(key); } catch { return; }
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw);
-      if (isPlainObject(parsed)) state = freeze(sanitize(defaults, parsed));
-    } catch { /* Corrupt JSON leaves the current safe state intact. */ }
+  function notify() {
+    for (const fn of listeners) {
+      try { fn(state); } catch (error) { console.error('MAIN_UI: store subscriber failed', error); }
+    }
+  }
+  function notifySaveFailure() {
+    if (typeof onPersistError === 'function') {
+      try { onPersistError(); } catch { /* notification cannot break updates */ }
+    }
   }
   function persist() {
     let ok = false;
     try { ok = storage.setItem(key, JSON.stringify(state)) !== false; } catch { /* unavailable */ }
     dirty = !ok;
-    if (!ok && typeof onPersistError === 'function') {
-      try { onPersistError(); } catch { /* notification cannot break updates */ }
-    }
+    if (ok) readStatus = 'ok';
+    else notifySaveFailure();
     return ok;
   }
   function commit(next) {
     state = freeze(next);
     const ok = persist();
-    for (const fn of listeners) {
-      try { fn(state); } catch (error) { console.error('MAIN_UI: store subscriber failed', error); }
-    }
+    notify();
     return ok;
   }
   // Build the candidate without validating intermediate fields. Every write
@@ -187,9 +227,80 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     }
     return template;
   }
+  function applySet(current, patch) {
+    return sanitize(defaults, merge(defaults, current, patch));
+  }
+  function applyUpdate(current, path, value) {
+    const parts = String(path).split('.');
+    if (!parts.length || parts.some((part) => !safeKey(part))) return null;
+    const parentParts = parts.slice(0, -1);
+    const parentTemplate = parentParts.length ? templateAt(parentParts) : defaults;
+    const leafTemplate = templateAt(parts);
+    if (leafTemplate === undefined && !isPlainObject(parentTemplate)) return null;
+    if (leafTemplate === undefined && Object.keys(parentTemplate).length) return null;
+    const next = structuredClone(current);
+    let cursor = next;
+    for (let index = 0; index < parentParts.length; index++) {
+      const part = parentParts[index];
+      if (Array.isArray(cursor)) {
+        if (!/^\d+$/.test(part) || Number(part) >= MAX_ENTRIES) return null;
+        while (cursor.length <= Number(part)) {
+          const position = cursor.length;
+          const template = templateAt([...parentParts.slice(0, index), String(position)]);
+          if (template === undefined) return null;
+          // The caller may make this new item valid with the leaf assignment
+          // below, so validate only the completed candidate.
+          cursor.push(structuredClone(template));
+        }
+      }
+      if (!cursor || typeof cursor !== 'object' || !Object.hasOwn(cursor, part)) return null;
+      cursor = cursor[part];
+    }
+    const leaf = parts.at(-1);
+    if (Array.isArray(cursor) && (!/^\d+$/.test(leaf) || Number(leaf) >= MAX_ENTRIES)) return null;
+    cursor[leaf] = value;
+    return sanitize(defaults, next);
+  }
+  function read() {
+    // A failed write is newer than disk. Do not replace it with an old copy.
+    if (dirty && !unresolved) return false;
+    let result;
+    try {
+      result = typeof storage.readItem === 'function' ? storage.readItem(key)
+        : { ok: true, value: storage.getItem(key) };
+    } catch { result = { ok: false, value: null }; }
+    if (!result.ok) { unresolved = true; readStatus = 'unavailable'; return false; }
+    let base = sanitize(defaults, undefined);
+    let status = 'missing';
+    if (result.value !== null && result.value !== undefined) {
+      let parsed;
+      try { parsed = JSON.parse(result.value); } catch { status = 'corrupt'; }
+      if (parsed !== undefined) {
+        if (isPlainObject(parsed)) { base = sanitize(defaults, parsed); status = 'ok'; }
+        else status = 'corrupt';
+      }
+    }
+    for (const operation of journal) {
+      const next = operation.kind === 'set' ? applySet(base, operation.patch)
+        : applyUpdate(base, operation.path, operation.value);
+      if (next !== null) base = next;
+    }
+    state = freeze(base);
+    unresolved = false;
+    readStatus = status;
+    if (journal.length) {
+      journal.length = 0;
+      const saved = persist();
+      notify();
+      return saved;
+    }
+    return true;
+  }
   read();
   return {
     key,
+    get readStatus() { return readStatus; },
+    get hasPendingChanges() { return dirty || unresolved && journal.length > 0; },
     get state() { return state; },
     get(path, fallbackValue) {
       if (!path) return state;
@@ -202,28 +313,32 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     },
     set(patch) {
       if (!isPlainObject(patch)) return false;
-      return commit(sanitize(defaults, merge(defaults, state, patch)));
+      if (unresolved) read();
+      if (unresolved) {
+        let snapshot;
+        try { snapshot = structuredClone(patch); } catch { return false; }
+        state = freeze(applySet(state, snapshot));
+        journal.push({ kind: 'set', patch: snapshot });
+        notifySaveFailure();
+        notify();
+        return false;
+      }
+      return commit(applySet(state, patch));
     },
     update(path, value) {
-      const parts = String(path).split('.');
-      if (!parts.length || parts.some((part) => !safeKey(part))) return false;
-      const parentParts = parts.slice(0, -1);
-      const parentTemplate = parentParts.length ? templateAt(parentParts) : defaults;
-      const leafTemplate = templateAt(parts);
-      if (leafTemplate === undefined && !isPlainObject(parentTemplate)) return false;
-      if (leafTemplate === undefined && Object.keys(parentTemplate).length) return false;
-      const next = JSON.parse(JSON.stringify(state));
-      let cursor = next;
-      for (let index = 0; index < parentParts.length; index++) {
-        const part = parentParts[index];
-        if (Array.isArray(cursor) && !/^\d+$/.test(part)) return false;
-        if (!Object.hasOwn(cursor, part)) return false;
-        cursor = cursor[part];
+      if (unresolved) read();
+      let snapshot;
+      try { snapshot = structuredClone(value); } catch { return false; }
+      const next = applyUpdate(state, path, snapshot);
+      if (next === null) return false;
+      if (unresolved) {
+        state = freeze(next);
+        journal.push({ kind: 'update', path: String(path), value: snapshot });
+        notifySaveFailure();
+        notify();
+        return false;
       }
-      const leaf = parts.at(-1);
-      if (Array.isArray(cursor) && (!/^\d+$/.test(leaf) || Number(leaf) >= MAX_ENTRIES)) return false;
-      cursor[leaf] = value;
-      return commit(sanitize(defaults, next));
+      return commit(next);
     },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     reload: read,

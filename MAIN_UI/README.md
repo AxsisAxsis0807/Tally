@@ -61,7 +61,8 @@ ui.mount(document.getElementById('app'));
 * `actions` are definitions only. Without a `handler` a bound key reports
   “not connected”; `MAIN_UI` never implements counting. IDs must be unique,
   nonempty strings of letters, digits, `_` or `-` (up to 80 characters).
-  Invalid or repeated IDs cause a configuration error at startup.
+  Invalid or repeated IDs cause a configuration error at startup. The exposed
+  action list, its definitions, and their default key arrays are read-only.
 * `defaultKeys` use the canonical ids produced by `core/keys.js`
   (`ArrowUp`, `Ctrl+Shift+KeyK`, `Numpad1`, …).
 * `strings` are merged over the shared dictionaries for that language.
@@ -82,8 +83,11 @@ ui.mount(document.getElementById('app'));
   Cross-field validators run again after child values are normalized. If the
   result violates a rule, the smallest child reset that restores it is used;
   otherwise the object falls back to its declared default. Defaults themselves
-  must satisfy the validator. Returned state is deeply read-only: use `set` or
-  `update` to change it.
+  must satisfy the validator at their declared paths, including array elements
+  and `arrayItems` templates. A reused array template is checked again if a
+  fallback is needed at a different index. An invalid fallback raises a
+  configuration error with its path. Returned state is deeply read-only: use
+  `set` or `update` to change it.
 * The `tool` and `footer` slot callbacks run once per mount and may return a
   cleanup function called on `destroy`. Theme and language changes keep the
   existing slot DOM, input state, listeners and playback state intact. The
@@ -178,9 +182,16 @@ field by field, including nested arrays. Unknown or unsafe keys are ignored;
 corrupt payloads fall back to defaults. Read access and write access to
 `localStorage` are tracked separately. A failed write keeps the latest value
 in memory without hiding readable saved data in other keys; a later successful
-write saves that key and permits reloads again. A blocked or full store never
-throws,
-and every failed write shows `status.saveFailed` in the current language so a
+write saves that key and permits reloads again. If a read fails, changes remain
+in memory and no write is attempted until an existing value or confirmed missing
+key can be read. `reload()` or the next `set`/`update` retries the read. On
+recovery, saved data is loaded first, then the user's pending `set` and `update`
+operations are replayed in order: explicitly changed fields win, untouched
+fields keep their saved values. This includes explicit default values and null
+clears. A failed recovery write keeps the merged state in memory. `readStatus`
+reports `ok`, `missing`, `corrupt`, or `unavailable`; `hasPendingChanges` reports
+unsaved changes. A blocked or full store never throws, and every deferred or
+failed write shows `status.saveFailed` in the current language so a
 save is never mistaken for a success. Settings are per origin/per site;
 syncing between an OBS browser source and a normal browser is not claimed.
 

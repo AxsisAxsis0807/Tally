@@ -40,6 +40,7 @@ export function createDrawer({ host, side, t, views, rootId }) {
   ]);
 
   const overlay = el('div', { class: `mui-overlay mui-overlay--${side}`, dataset: { side } }, panel);
+  const shell = host.querySelector('.mui-shell');
   backButton.dataset.muiFocusId = 'drawer:back';
   closeButton.dataset.muiFocusId = 'drawer:close';
   overlay.setAttribute('inert', '');
@@ -49,9 +50,13 @@ export function createDrawer({ host, side, t, views, rootId }) {
   // Escape closes from anywhere, even if focus was moved out of the panel by
   // a re-render. Tab trapping stays on the panel.
   const onDocumentKeyDown = (ev) => {
-    if (!isOpen || ev.key !== 'Escape') return;
-    ev.preventDefault();
-    api.close();
+    if (!isOpen) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      api.close();
+    } else if (ev.key === 'Tab' && !overlay.contains(document.activeElement)) {
+      handleFocusTrap(ev, panel);
+    }
   };
   document.addEventListener('keydown', onDocumentKeyDown);
 
@@ -72,6 +77,7 @@ export function createDrawer({ host, side, t, views, rootId }) {
       overlay.removeAttribute('inert');
       overlay.removeAttribute('aria-hidden');
       overlay.classList.add('is-open');
+      shell?.setAttribute('inert', '');
       lockScroll(true);
       render();
       panel.focus();
@@ -82,6 +88,7 @@ export function createDrawer({ host, side, t, views, rootId }) {
       overlay.classList.remove('is-open');
       overlay.setAttribute('inert', '');
       overlay.setAttribute('aria-hidden', 'true');
+      if (!host.querySelector('.mui-overlay.is-open')) shell?.removeAttribute('inert');
       lockScroll(false);
       teardownView();
       if (opener && !document.contains(opener)) {
@@ -134,7 +141,12 @@ export function createDrawer({ host, side, t, views, rootId }) {
     },
     destroy() {
       document.removeEventListener('keydown', onDocumentKeyDown);
-      if (isOpen) { lockScroll(false); isOpen = false; }
+      if (isOpen) {
+        overlay.classList.remove('is-open');
+        lockScroll(false);
+        isOpen = false;
+        if (!host.querySelector('.mui-overlay.is-open')) shell?.removeAttribute('inert');
+      }
       teardownView();
       overlay.remove();
     },
