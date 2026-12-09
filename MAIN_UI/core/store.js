@@ -120,14 +120,16 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     listeners.forEach((fn) => fn(state));
     return ok;
   }
-  function merge(base, current, patch, path = '') {
-    if (Array.isArray(base) || !isPlainObject(base) || !isPlainObject(patch)) return sanitize(base, patch, path);
-    if (!Object.keys(base).length) return sanitize(base, { ...current, ...patch }, path);
+  // Build the candidate without validating intermediate fields. Every write
+  // then passes through the same sanitizer as initial load, reload and update.
+  function merge(base, current, patch, depth = 0) {
+    if (depth > MAX_DEPTH) return current;
+    if (Array.isArray(base) || !isPlainObject(base) || !isPlainObject(patch)) return patch;
+    if (!Object.keys(base).length) return { ...current, ...patch };
     const result = { ...current };
     for (const entry of Object.keys(base)) {
       if (!Object.hasOwn(patch, entry) || !safeKey(entry)) continue;
-      const entryPath = path ? `${path}.${entry}` : entry;
-      result[entry] = merge(base[entry], current[entry], patch[entry], entryPath);
+      result[entry] = merge(base[entry], current[entry], patch[entry], depth + 1);
     }
     return result;
   }
@@ -163,7 +165,7 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     },
     set(patch) {
       if (!isPlainObject(patch)) return false;
-      return commit(merge(defaults, state, patch));
+      return commit(sanitize(defaults, merge(defaults, state, patch)));
     },
     update(path, value) {
       const parts = String(path).split('.');

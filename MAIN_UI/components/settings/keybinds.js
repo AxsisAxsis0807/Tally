@@ -17,23 +17,25 @@ export function renderKeybinds(body, ctx) {
     keybinds.setCapturing(false);
   }
 
-  function refresh(focusActionId, errorMessage) {
+  function refresh(focusId, errorMessage, fallbackId) {
+    const scrollTop = body.scrollTop;
     stopCapture();
     clear(body);
     build();
-    if (focusActionId) {
-      const rowEl = body.querySelector(`[data-action="${focusActionId}"]`);
-      if (rowEl) {
-        if (errorMessage) {
-          rowEl.appendChild(el('p', { class: 'mui-note mui-note--error', text: errorMessage, attrs: { role: 'alert' } }));
-        }
-        const buttonEl = rowEl.querySelector('.mui-keybind-register');
-        if (buttonEl) buttonEl.focus();
-      }
+    const controls = [...body.querySelectorAll('[data-mui-focus-id]')];
+    const focused = controls.find((node) => node.dataset.muiFocusId === focusId);
+    if (errorMessage && focused) {
+      focused.closest('.mui-action-row')?.appendChild(el('p', {
+        class: 'mui-note mui-note--error', text: errorMessage, attrs: { role: 'alert' },
+      }));
     }
+    const fallback = controls.find((node) => node.dataset.muiFocusId === fallbackId);
+    const target = focused && !focused.disabled ? focused : fallback;
+    target?.focus({ preventScroll: true });
+    body.scrollTop = scrollTop;
   }
 
-  function startCapture(action, rowEl) {
+  function startCapture(action, rowEl, registerId) {
     stopCapture();
     keybinds.setCapturing(true);
     rowEl.classList.add('is-capturing');
@@ -50,7 +52,7 @@ export function renderKeybinds(body, ctx) {
       if (ev.key === 'Escape') {
         ev.preventDefault();
         ev.stopPropagation();
-        refresh(action.id);
+        refresh(registerId);
         return;
       }
       const candidate = eventToKeyId(ev);
@@ -75,10 +77,10 @@ export function renderKeybinds(body, ctx) {
         return;
       }
       if (result.status === 'duplicate') {
-        refresh(action.id, t('keybinds.duplicate', { action: resolveActionLabel(result.owner) }));
+        refresh(registerId, t('keybinds.duplicate', { action: resolveActionLabel(result.owner) }));
         return;
       }
-      refresh(action.id);
+      refresh(registerId);
     };
 
     capture = { onKey, actionId: action.id };
@@ -86,10 +88,12 @@ export function renderKeybinds(body, ctx) {
     if (buttonEl) buttonEl.disabled = true;
   }
 
-  function actionRow(action) {
+  function actionRow(action, index) {
     const label = resolveActionLabel(action);
     const keyId = keybinds.getBinding(action.id);
     const rowEl = el('div', { class: 'mui-action-row', dataset: { action: action.id } });
+    const registerId = `keybinds:action:${index}:register`;
+    const clearId = `keybinds:action:${index}:clear`;
 
     const keys = el('div', { class: 'mui-keybind-keys' });
     if (keyId) {
@@ -101,16 +105,18 @@ export function renderKeybinds(body, ctx) {
     }
 
     const registerButton = button(keyId ? t('keybinds.change') : t('keybinds.register'), () => {
-      startCapture(action, rowEl);
+      startCapture(action, rowEl, registerId);
     });
     registerButton.classList.add('mui-keybind-register');
+    registerButton.dataset.muiFocusId = registerId;
     registerButton.setAttribute('aria-label', `${keyId ? t('keybinds.change') : t('keybinds.register')}: ${label}`);
 
     const clearButton = button(t('keybinds.clear'), () => {
       keybinds.clear(action.id);
-      refresh(action.id);
+      refresh(clearId, null, registerId);
     }, { variant: 'ghost' });
     clearButton.classList.add('mui-keybind-clear');
+    clearButton.dataset.muiFocusId = clearId;
     clearButton.setAttribute('aria-label', `${t('keybinds.clear')}: ${label}`);
     if (!keyId) clearButton.disabled = true;
 
@@ -126,14 +132,16 @@ export function renderKeybinds(body, ctx) {
 
   function build() {
     const actions = keybinds.actions;
+    const enabledRow = toggleRow({
+      label: t('keybinds.enabled'),
+      hint: t('keybinds.enabledHint'),
+      checked: keybinds.isEnabled(),
+      onChange: (value) => keybinds.setEnabled(value),
+    });
+    enabledRow.querySelector('.mui-switch').dataset.muiFocusId = 'keybinds:enabled';
 
     body.append(
-      toggleRow({
-        label: t('keybinds.enabled'),
-        hint: t('keybinds.enabledHint'),
-        checked: keybinds.isEnabled(),
-        onChange: (value) => keybinds.setEnabled(value),
-      }),
+      enabledRow,
       note(t('keybinds.pending')),
       sectionHeading(t('settings.keybinds')),
     );
@@ -142,15 +150,17 @@ export function renderKeybinds(body, ctx) {
       body.appendChild(note(t('general.toolEmpty')));
     } else {
       const list = el('div', { class: 'mui-action-list' });
-      for (const action of actions) list.appendChild(actionRow(action));
+      for (const [index, action] of actions.entries()) list.appendChild(actionRow(action, index));
       body.appendChild(list);
     }
 
+    const restoreButton = button(t('keybinds.restore'), () => {
+      keybinds.restoreDefaults();
+      refresh('keybinds:restore');
+    });
+    restoreButton.dataset.muiFocusId = 'keybinds:restore';
     body.append(
-      buttonRow([button(t('keybinds.restore'), () => {
-        keybinds.restoreDefaults();
-        refresh();
-      })]),
+      buttonRow([restoreButton]),
       note(t('keybinds.singleNote')),
       note(t('keybinds.osNote')),
     );
