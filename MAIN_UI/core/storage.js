@@ -1,48 +1,50 @@
-// Safe localStorage wrapper: a blocked or full storage must never crash the UI.
+// A failed write must not hide readable persisted values. Pending writes stay
+// in memory per key until that key can be saved successfully.
 export function createSafeStorage(win) {
-  const fallback = new Map();
+  const pending = new Map();
   let backing = null;
-  try {
-    const candidate = win && win.localStorage;
-    if (candidate) {
-      const probe = '__mui_probe__';
-      candidate.setItem(probe, '1');
-      candidate.removeItem(probe);
-      backing = candidate;
-    }
-  } catch {
-    backing = null;
+  let readable = false;
+  let writable = false;
+  try { backing = win?.localStorage || null; } catch { /* blocked storage */ }
+  if (backing) {
+    const probe = `__mui_probe_${Math.random().toString(36).slice(2)}__`;
+    try { backing.getItem(probe); readable = true; } catch { /* unreadable */ }
+    try {
+      backing.setItem(probe, '1');
+      backing.removeItem(probe);
+      writable = true;
+    } catch { /* full or blocked for writes */ }
   }
 
   return {
-    available: Boolean(backing),
+    get available() { return readable && writable; },
+    get readable() { return readable; },
+    get writable() { return writable; },
     getItem(key) {
-      try {
-        if (backing) return backing.getItem(key);
-      } catch {
-        backing = null;
-      }
-      return fallback.has(key) ? fallback.get(key) : null;
+      if (pending.has(key)) return pending.get(key);
+      if (!backing) return null;
+      try { const value = backing.getItem(key); readable = true; return value; }
+      catch { readable = false; return null; }
     },
     setItem(key, value) {
-      try {
-        if (backing) {
+      if (backing) {
+        try {
           backing.setItem(key, value);
+          writable = true;
+          pending.delete(key);
           return true;
-        }
-      } catch {
-        backing = null;
+        } catch { writable = false; }
       }
-      fallback.set(key, value);
+      pending.set(key, value);
       return false;
     },
     removeItem(key) {
-      try {
-        if (backing) backing.removeItem(key);
-      } catch {
-        backing = null;
+      if (backing) {
+        try { backing.removeItem(key); pending.delete(key); writable = true; return true; }
+        catch { writable = false; }
       }
-      fallback.delete(key);
+      pending.set(key, null);
+      return false;
     },
   };
 }

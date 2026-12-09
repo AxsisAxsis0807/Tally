@@ -65,7 +65,7 @@ export function createI18n({ lang, dicts, strings }) {
     },
     t,
     has(key) {
-      return merged[current]?.[key] !== undefined;
+      return merged[current]?.[key] !== undefined || merged[DEFAULT_LANGUAGE]?.[key] !== undefined;
     },
     dictFor(code) {
       return merged[code] || {};

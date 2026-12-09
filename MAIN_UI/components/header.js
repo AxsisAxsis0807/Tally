@@ -87,6 +87,7 @@ export function createHeader(options) {
   langMenu.append(...optionButtons);
 
   function openLangMenu() {
+    if (!langMenu.hidden) return;
     langMenu.hidden = false;
     langButton.setAttribute('aria-expanded', 'true');
     onDocumentPointerDown = (ev) => {
@@ -98,7 +99,6 @@ export function createHeader(options) {
   }
 
   closeLangMenu = (returnFocus = false) => {
-    if (langMenu.hidden) return;
     langMenu.hidden = true;
     langButton.setAttribute('aria-expanded', 'false');
     if (onDocumentPointerDown) {

@@ -4,14 +4,22 @@
 import { eventToKeyId, shouldIgnoreKeyEvent, isValidKeyId, isReservedKeyId } from './keys.js';
 
 export function createKeybindManager({ actions = [], store, onChange }) {
-  const actionList = actions
-    .filter((action) => action && action.id)
-    .map((action) => ({
+  const seenIds = new Set();
+  const actionList = actions.map((action, index) => {
+    const id = action?.id;
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)
+      || ['__proto__', 'prototype', 'constructor'].includes(id)) {
+      throw new Error(`MAIN_UI: invalid action id at index ${index}`);
+    }
+    if (seenIds.has(id)) throw new Error(`MAIN_UI: duplicate action id: ${id}`);
+    seenIds.add(id);
+    return {
       id: action.id,
       labelKey: action.labelKey || '',
       defaultKeys: Array.isArray(action.defaultKeys) ? action.defaultKeys.filter(Boolean) : [],
       handler: action.handler,
-    }));
+    };
+  });
 
   const savedBindings = store.get('keybinds.bindings', {}) || {};
   const bindings = {};

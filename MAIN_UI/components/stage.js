@@ -5,7 +5,7 @@ import { el } from '../core/dom.js';
 
 const BACKGROUNDS = ['normal', 'transparent', 'green', 'blue'];
 
-export function createStage({ config }) {
+export function createStage({ config, obsMode = false }) {
   const slot = el('div', { class: 'mui-tool-slot' });
   // Hosts can opt into Shadow DOM for full two-way style isolation.
   const isolated = config.slots && config.slots.isolated === true;
@@ -29,8 +29,8 @@ export function createStage({ config }) {
   }, [background, slot]);
 
   let footerCleanup = null;
-  const footer = el('div', { class: 'mui-footer-slot', attrs: { 'data-role': 'footer-slot' } });
-  if (config.slots && typeof config.slots.footer === 'function') {
+  const footer = obsMode ? null : el('div', { class: 'mui-footer-slot', attrs: { 'data-role': 'footer-slot' } });
+  if (footer && config.slots && typeof config.slots.footer === 'function') {
     try {
       footerCleanup = config.slots.footer(footer);
     } catch (error) {
@@ -38,7 +38,7 @@ export function createStage({ config }) {
     }
   }
 
-  const element = el('main', { class: 'mui-stage', dataset: { bg: 'normal', obs: 'off' } }, [panel, footer]);
+  const element = el('main', { class: 'mui-stage', dataset: { bg: 'normal', obs: 'off' } }, footer ? [panel, footer] : [panel]);
   return { element, panel, background, footer, slot, destroy() {
     const callbacks = [toolCleanup, footerCleanup];
     toolCleanup = null;

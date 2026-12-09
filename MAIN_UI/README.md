@@ -59,7 +59,9 @@ ui.mount(document.getElementById('app'));
 
 * `tool.accentColor` becomes `--mui-accent`; `logoText` is the glyph (default `#`).
 * `actions` are definitions only. Without a `handler` a bound key reports
-  “not connected”; `MAIN_UI` never implements counting.
+  “not connected”; `MAIN_UI` never implements counting. IDs must be unique,
+  nonempty strings of letters, digits, `_` or `-` (up to 80 characters).
+  Invalid or repeated IDs cause a configuration error at startup.
 * `defaultKeys` use the canonical ids produced by `core/keys.js`
   (`ArrowUp`, `Ctrl+Shift+KeyK`, `Numpad1`, …).
 * `strings` are merged over the shared dictionaries for that language.
@@ -77,9 +79,16 @@ ui.mount(document.getElementById('app'));
   paths can use `*` for numeric indices (`groups.*.items`). Invalid array
   fields reset individually; arrays can be replaced with `set` and existing
   entries can be changed with `update('history.0.value', next)`.
+  Cross-field validators run again after child values are normalized. If the
+  result violates a rule, the smallest child reset that restores it is used;
+  otherwise the object falls back to its declared default. Defaults themselves
+  must satisfy the validator. Returned state is deeply read-only: use `set` or
+  `update` to change it.
 * The `tool` and `footer` slot callbacks run once per mount and may return a
   cleanup function called on `destroy`. Theme and language changes keep the
-  existing slot DOM, input state, listeners and playback state intact.
+  existing slot DOM, input state, listeners and playback state intact. The
+  normal-screen `footer` callback is not run in `?obs=true` displays; the
+  `tool` callback still runs there.
 * For tool content with its own CSS, set `slots.isolated: true`. The `tool`
   callback then receives an open `ShadowRoot` instead of a light DOM element;
   place the tool stylesheet inside that root. This keeps tool selectors from
@@ -166,8 +175,11 @@ checkerboard is only ever drawn in a normal browser.
 Shared settings use `<namespace>:mainui:v<version>`; registered tool settings
 use `<namespace>:tool:v<version>`. Saved objects are checked against defaults
 field by field, including nested arrays. Unknown or unsafe keys are ignored;
-corrupt payloads fall back to defaults. A blocked or full `localStorage`
-degrades to memory without throwing,
+corrupt payloads fall back to defaults. Read access and write access to
+`localStorage` are tracked separately. A failed write keeps the latest value
+in memory without hiding readable saved data in other keys; a later successful
+write saves that key and permits reloads again. A blocked or full store never
+throws,
 and every failed write shows `status.saveFailed` in the current language so a
 save is never mistaken for a success. Settings are per origin/per site;
 syncing between an OBS browser source and a normal browser is not claimed.

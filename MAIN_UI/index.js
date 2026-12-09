@@ -196,7 +196,7 @@ class MainUI {
     // Stage and tool/footer slots are created once per mount. This preserves
     // inputs, listeners, media state and host-owned subscriptions.
     if (!this.stage) {
-      this.stage = createStage({ config: this.config });
+      this.stage = createStage({ config: this.config, obsMode: this.obsMode });
       this.shell.appendChild(this.stage.element);
     }
     this.applyStage();
@@ -252,7 +252,10 @@ class MainUI {
     this.store.set({ theme });
     applyTheme(this.doc.documentElement, theme);
     this.renderShell();
-    if (this.drawers) this.drawers.right.refresh();
+    if (this.drawers) {
+      this.drawers.left.refresh();
+      this.drawers.right.refresh();
+    }
   }
 
   bindGlobalKeys() {

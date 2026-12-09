@@ -12,6 +12,10 @@ export function renderKeybinds(body, ctx) {
   function stopCapture() {
     if (capture) {
       win.removeEventListener('keydown', capture.onKey, true);
+      capture.rowEl.classList.remove('is-capturing');
+      capture.hint.remove();
+      capture.buttonEl.textContent = capture.label;
+      capture.buttonEl.disabled = false;
       capture = null;
     }
     keybinds.setCapturing(false);
@@ -40,6 +44,7 @@ export function renderKeybinds(body, ctx) {
     keybinds.setCapturing(true);
     rowEl.classList.add('is-capturing');
     const buttonEl = rowEl.querySelector('.mui-keybind-register');
+    const label = buttonEl.textContent;
     const hint = el('p', { class: 'mui-note mui-note--capture', text: t('keybinds.captureActive') });
     rowEl.appendChild(hint);
     if (buttonEl) {
@@ -83,7 +88,7 @@ export function renderKeybinds(body, ctx) {
       refresh(registerId);
     };
 
-    capture = { onKey, actionId: action.id };
+    capture = { onKey, actionId: action.id, rowEl, buttonEl, hint, label };
     win.addEventListener('keydown', onKey, true);
     if (buttonEl) buttonEl.disabled = true;
   }

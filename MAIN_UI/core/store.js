@@ -40,6 +40,9 @@ function validShared(path, value) {
 
 export function createStore({ namespace, version, storage, defaults = DEFAULT_SETTINGS, kind = 'mainui',
   validate = validShared, arrayItems = {}, onPersistError }) {
+  // Keep the schema separate from the caller's objects before freezing states.
+  defaults = structuredClone(defaults);
+  arrayItems = structuredClone(arrayItems);
   const key = storageKey(namespace, version, kind);
   const isShared = kind === 'mainui';
   const itemTemplate = (path) => {
@@ -49,6 +52,33 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
   };
   function allowed(path, value) {
     try { return validate(path, value) !== false; } catch { return false; }
+  }
+  function finalize(base, result, path) {
+    if (allowed(path, result)) return result;
+    // A cross-field rule may turn false only after a child is normalized.
+    // Revert the smallest changed part that restores the invariant.
+    if (Array.isArray(result)) {
+      for (let i = 0; i < result.length; i++) {
+        const fallback = i < base.length ? base[i] : base.length ? base[0] : itemTemplate(path);
+        const trial = result.slice();
+        if (fallback === undefined) trial.splice(i, 1);
+        else trial[i] = fallback;
+        if (allowed(path, trial)) return trial;
+      }
+    } else if (isPlainObject(result)) {
+      for (const entry of Object.keys(base)) {
+        const trial = { ...result, [entry]: base[entry] };
+        if (allowed(path, trial)) return trial;
+      }
+    }
+    if (!allowed(path, base)) throw new Error(`MAIN_UI: invalid default at ${path || '<root>'}`);
+    return base;
+  }
+  function freeze(value, seen = new WeakSet()) {
+    if (!value || typeof value !== 'object' || seen.has(value)) return value;
+    seen.add(value);
+    for (const child of Object.values(value)) freeze(child, seen);
+    return Object.freeze(value);
   }
   function sanitize(base, input, path = '', depth = 0) {
     if (depth > MAX_DEPTH) return base;
@@ -62,7 +92,7 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
         if (template === undefined) continue; // An empty array needs an item schema.
         result.push(sanitize(template, source[index], path ? `${path}.${index}` : String(index), depth + 1));
       }
-      return result;
+      return finalize(base, result, path);
     }
     if (isPlainObject(base)) {
       const source = isPlainObject(input) ? input : {};
@@ -75,14 +105,14 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
             (value === null || typeof value === 'string' || typeof value === 'boolean' ||
               (typeof value === 'number' && Number.isFinite(value)))) result[entry] = value;
         }
-        return result;
+        return finalize(base, result, path);
       }
       for (const entry of keys) {
         if (!safeKey(entry)) continue;
         const entryPath = path ? `${path}.${entry}` : entry;
         result[entry] = sanitize(base[entry], Object.hasOwn(source, entry) ? source[entry] : undefined, entryPath, depth + 1);
       }
-      return result;
+      return finalize(base, result, path);
     }
     if (input === undefined) return base;
     if (base === null) {
@@ -95,29 +125,36 @@ export function createStore({ namespace, version, storage, defaults = DEFAULT_SE
     return input;
   }
 
-  let state = sanitize(defaults, undefined);
+  let state = freeze(sanitize(defaults, undefined));
+  let dirty = false;
   const listeners = new Set();
   function read() {
+    // A failed write is newer than the old persisted copy. A later successful
+    // write clears this guard and permits explicit reloads again.
+    if (dirty) return;
     let raw;
     try { raw = storage.getItem(key); } catch { return; }
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw);
-      if (isPlainObject(parsed)) state = sanitize(defaults, parsed);
+      if (isPlainObject(parsed)) state = freeze(sanitize(defaults, parsed));
     } catch { /* Corrupt JSON leaves the current safe state intact. */ }
   }
   function persist() {
     let ok = false;
     try { ok = storage.setItem(key, JSON.stringify(state)) !== false; } catch { /* unavailable */ }
+    dirty = !ok;
     if (!ok && typeof onPersistError === 'function') {
       try { onPersistError(); } catch { /* notification cannot break updates */ }
     }
     return ok;
   }
   function commit(next) {
-    state = next;
+    state = freeze(next);
     const ok = persist();
-    listeners.forEach((fn) => fn(state));
+    for (const fn of listeners) {
+      try { fn(state); } catch (error) { console.error('MAIN_UI: store subscriber failed', error); }
+    }
     return ok;
   }
   // Build the candidate without validating intermediate fields. Every write
