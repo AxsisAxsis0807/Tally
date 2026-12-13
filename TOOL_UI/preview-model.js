@@ -1,8 +1,9 @@
+import { createAppearance } from './appearance.js';
 // Phase 1 visual fixtures only. No counter, storage or timer engine.
 export const STATES = ['normal','checkpointNear','checkpoint','goalNear','success','failureNear','failure'];
-export const GAUGES = ['standard','segments','circle','gradient','none'];
+export const GAUGES = Object.freeze(['standard','segments','circle','gradient','none']);
 export const PANELS = ['standard','compact','touch','hidden'];
-export const DEFAULT_PREVIEW = Object.freeze({state:'normal',gauge:'standard',panel:'standard',sub:false,side:'right',timer:false,splits:false,stats:false,attempt:false,number:true,reverse:false,timerPosition:'bottom',message:true});
+export const DEFAULT_PREVIEW = Object.freeze({state:'normal',panel:'standard',sub:false,side:'right',timer:false,splits:false,stats:false,attempt:false,timerPosition:'bottom',message:true});
 export const FIXTURES = Object.freeze({
  normal: {win:67,lose:3,elapsed:'02:34:18',message:'',color:null},
  checkpointNear:{win:49,lose:3,elapsed:'01:42:18',message:'ALMOST THERE!',color:'#60A5FA'},
@@ -17,3 +18,5 @@ export function gaugeFraction(value,goal,reverse=false) {
  const ratio=Number.isFinite(value)&&Number.isFinite(goal)&&goal>0?Math.max(0,Math.min(1,value/goal)):0;
  return reverse?1-ratio:ratio;
 }
+
+export function createPreviewSettings(){return {...DEFAULT_PREVIEW,main:createAppearance('main'),secondary:createAppearance('sub')};}

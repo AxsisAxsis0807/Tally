@@ -34,8 +34,7 @@ export const TOOL_CONFIG = {
     { id: 'toggleOverlay', labelKey: 'tool.action.toggleOverlay', defaultKeys: [] },
   ],
 
-  // No tool-specific display settings exist yet (no history, no buttons),
-  // so nothing is registered. The interface is documented in MAIN_UI/README.md.
+  // Phase 1 display preview registration; actual settings persist in Phase 2.
   generalSettings: [{ id: 'tally-preview', titleKey: 'tool.preview.appearance', render: renderDisplayPreview }],
 
   slots: {
