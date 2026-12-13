@@ -162,3 +162,12 @@
 - 検証: `npm ci` 成功。対象JSの構文確認成功。`npm test` 138/138成功（既存127＋追加11）。`npm run build` 成功。
 - 未検証: 実ブラウザでの演出の見え方、紙吹雪の描画負荷、OBS透過時の演出、実機（iPhone/Android）、Safari/WebKit・Firefox。
 - 次工程: U11（ハンバーガー内のTally固有設定）。Phase 1は未完了。mainへのマージ・公開はしない。
+
+### 2026-12-13 — Tally本体 Phase 1 U11 ハンバーガー内のTally固有設定（Freebuff）
+- 対象仕様: U11。
+- 実装: 左ドロワーにTally固有ページを追加。カウンター（名称・目標・サブ・位置・操作パネル・終了条件・制限）、チェックポイント（ON/OFF、自動25/50/75%・一定間隔、手動の追加/削除）、タイマー（表示・上下・自動開始・経過時間・チェックポイント時間）、統計（全体ON/OFF、9項目の表示と並び替え）、操作ロック（6種）。名称・サブ・位置・パネル・タイマー・統計の見本は通常画面のプレビューへ即時反映。
+- 未接続: 目標判定、達成記録、ロックの実効、統計計算、タイマー計測はPhase 2。画面上に「見本」と明記。実際の保存・通信なし。
+- 変更ファイル: TOOL_UI/ui-kit.js、TOOL_UI/settings-model.js、TOOL_UI/settings-pages.js、TOOL_UI/settings-i18n.js、TOOL_UI/index.js、TOOL_CONFIG/index.js、tests/tally-settings-model.test.mjs、tests/tally-ui-smoke.test.mjs、PROGRESS.md。
+- 検証: 構文確認成功。`npm test` 147/147成功（既存138＋追加9）。`npm run build` 成功。jsdomで左ドロワー各ページの生成、カウンター・タイマー・統計のプレビュー連動を確認。
+- 未検証: クラウドブラウザがlocalhostを遮断しプレビューURLはサインイン要求のため、実ブラウザ描画は未確認。実機・Safari/WebKit・Firefox・OBSも未確認。
+- 次工程: U12（一般表示設定の補完）。Phase 1は未完了。mainへのマージ・公開はしない。

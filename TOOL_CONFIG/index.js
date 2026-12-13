@@ -3,6 +3,7 @@
 // Tally-only wording.
 import { renderToolSlot, renderDisplayPreview } from '../TOOL_UI/index.js';
 import { appendAnimationSettings } from '../TOOL_UI/animation-settings.js';
+import { appendCounterSettings, appendCheckpointSettings, appendTimerSettings, appendStatsSettings, appendLockSettings } from '../TOOL_UI/settings-pages.js';
 import { previewStrings } from '../TOOL_UI/preview-i18n.js';
 
 export const TOOL_CONFIG = {
@@ -41,11 +42,12 @@ export const TOOL_CONFIG = {
   // Tally-only pages in the left drawer. Shared pages (keys, broadcast, sound)
   // stay owned by MAIN_UI.
   menuSettings: [
-    {
-      id: 'tally-animation',
-      titleKey: 'tool.menu.animation',
-      render: (body, api) => appendAnimationSettings(body, body.ownerDocument, api),
-    },
+    { id: 'tally-counter', titleKey: 'tool.menu.counter', render: (body) => appendCounterSettings(body, body.ownerDocument) },
+    { id: 'tally-checkpoint', titleKey: 'tool.menu.checkpoint', render: (body) => appendCheckpointSettings(body, body.ownerDocument) },
+    { id: 'tally-timer', titleKey: 'tool.menu.timer', render: (body) => appendTimerSettings(body, body.ownerDocument) },
+    { id: 'tally-stats', titleKey: 'tool.menu.stats', render: (body) => appendStatsSettings(body, body.ownerDocument) },
+    { id: 'tally-animation', titleKey: 'tool.menu.animation', render: (body) => appendAnimationSettings(body, body.ownerDocument) },
+    { id: 'tally-lock', titleKey: 'tool.menu.lock', render: (body) => appendLockSettings(body, body.ownerDocument) },
   ],
 
   slots: {
@@ -58,6 +60,11 @@ export const TOOL_CONFIG = {
     ja: {
       ...previewStrings.ja,
       'tool.menu.animation': 'Tally演出',
+      'tool.menu.counter': 'カウンター・終了条件',
+      'tool.menu.checkpoint': 'チェックポイント',
+      'tool.menu.timer': 'タイマー',
+      'tool.menu.stats': '統計・自己ベスト',
+      'tool.menu.lock': '操作ロック',
       'tool.action.increment': '増やす（+1）',
       'tool.action.decrement': '減らす（−1）',
       'tool.action.customIncrement': 'カスタム増加',
@@ -69,6 +76,11 @@ export const TOOL_CONFIG = {
     en: {
       ...previewStrings.en,
       'tool.menu.animation': 'Tally effects',
+      'tool.menu.counter': 'Counter and end conditions',
+      'tool.menu.checkpoint': 'Checkpoints',
+      'tool.menu.timer': 'Timer',
+      'tool.menu.stats': 'Statistics and bests',
+      'tool.menu.lock': 'Operation lock',
       'tool.action.increment': 'Increment (+1)',
       'tool.action.decrement': 'Decrement (−1)',
       'tool.action.customIncrement': 'Custom increase',
@@ -80,6 +92,11 @@ export const TOOL_CONFIG = {
     ko: {
       ...previewStrings.ko,
       'tool.menu.animation': 'Tally 연출',
+      'tool.menu.counter': '카운터·종료 조건',
+      'tool.menu.checkpoint': '체크포인트',
+      'tool.menu.timer': '타이머',
+      'tool.menu.stats': '통계·자기 최고',
+      'tool.menu.lock': '조작 잠금',
       'tool.action.increment': '증가 (+1)',
       'tool.action.decrement': '감소 (−1)',
       'tool.action.customIncrement': '사용자 증가',
@@ -91,6 +108,11 @@ export const TOOL_CONFIG = {
     zh: {
       ...previewStrings.zh,
       'tool.menu.animation': 'Tally 演出',
+      'tool.menu.counter': '计数器与结束条件',
+      'tool.menu.checkpoint': '检查点',
+      'tool.menu.timer': '计时器',
+      'tool.menu.stats': '统计与最佳记录',
+      'tool.menu.lock': '操作锁定',
       'tool.action.increment': '增加（+1）',
       'tool.action.decrement': '减少（−1）',
       'tool.action.customIncrement': '自定义增加',
@@ -102,6 +124,11 @@ export const TOOL_CONFIG = {
     es: {
       ...previewStrings.es,
       'tool.menu.animation': 'Efectos de Tally',
+      'tool.menu.counter': 'Contador y fin',
+      'tool.menu.checkpoint': 'Hitos',
+      'tool.menu.timer': 'Temporizador',
+      'tool.menu.stats': 'Estadísticas y récords',
+      'tool.menu.lock': 'Bloqueo de operaciones',
       'tool.action.increment': 'Incrementar (+1)',
       'tool.action.decrement': 'Decrementar (−1)',
       'tool.action.customIncrement': 'Aumento personalizado',

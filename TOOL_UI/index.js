@@ -11,6 +11,7 @@ import { resolveMessage, stateColorFor, createMessagePlayback } from './messages
 import { appendMessageSettings } from './message-settings.js';
 import { createEffectLayer, playEffect, eventForState } from './animations.js';
 import { setPreviewContext, getPreviewContext, deletePreviewContext } from './preview-registry.js';
+import { createToolSettings } from './settings-model.js';
 
 // Ephemeral visual state, scoped to one mounted document. Never stored or sent.
 function node(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -109,7 +110,8 @@ function render(ctx){
 export function renderToolSlot(container){
  const doc=container.ownerDocument;const style=node(doc,'style');style.textContent=css;
  const root=node(doc,'div');container.append(style,root);
- const ctx={doc,root,settings:createPreviewSettings(),obs:new URLSearchParams(doc.defaultView.location.search).get('obs')==='true'};
+ const ctx={doc,root,settings:createPreviewSettings(),toolSettings:createToolSettings(),obs:new URLSearchParams(doc.defaultView.location.search).get('obs')==='true'};
+ ctx.requestRender=()=>render(ctx);
  ctx.messagePlayback=createMessagePlayback(doc.defaultView,()=>render(ctx));
  setPreviewContext(doc,ctx);render(ctx);
  const observer=new doc.defaultView.MutationObserver(()=>render(ctx));observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});

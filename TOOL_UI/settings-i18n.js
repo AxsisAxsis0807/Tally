@@ -43,7 +43,77 @@ const rows = {
  fx_confetti: ['紙吹雪','Confetti','꽃가루','纸屑','Confeti'],
  fx_burst: ['バースト','Burst','버스트','爆发','Estallido'],
  fx_shake: ['振動','Shake','흔들림','震动','Sacudida'],
- fx_fade: ['フェード','Fade','페이드','淡出','Desvanecer']
+ fx_fade: ['フェード','Fade','페이드','淡出','Desvanecer'],
+
+ // U11 counter / end conditions
+ ct_main: ['メインカウンター','Main counter','주 카운터','主计数器','Contador principal'],
+ ct_sub: ['サブカウンター','Secondary counter','보조 카운터','副计数器','Contador secundario'],
+ ct_mainGoal: ['メインの目標値','Main goal','주 목표값','主目标值','Meta principal'],
+ ct_subGoal: ['サブの目標値','Secondary goal','보조 목표값','副目标值','Meta secundaria'],
+ ct_subEnabled: ['サブを表示','Show secondary','보조 표시','显示副计数器','Mostrar secundario'],
+ ct_side: ['サブの位置','Secondary position','보조 위치','副计数器位置','Posición secundaria'],
+ ct_panel: ['操作パネル','Control panel','조작 패널','操作面板','Panel de control'],
+ ct_endCondition: ['終了条件','End condition','종료 조건','结束条件','Condición de fin'],
+ ct_endHint: ['見本です。判定は次フェーズで接続します。','Sample only. Judgement connects in Phase 2.','예시입니다. 판정은 다음 단계에서 연결합니다.','仅为示例。判定将在下一阶段接入。','Solo ejemplo. La lógica se conecta en la fase 2.'],
+ ct_limits: ['制限','Limits','제한','限制','Límites'],
+ ct_overGoal: ['目標超過を許可','Allow over goal','목표 초과 허용','允许超过目标','Permitir pasar la meta'],
+ ct_negative: ['負数を許可','Allow negative','음수 허용','允许负数','Permitir negativos'],
+ ct_decimals: ['小数を許可','Allow decimals','소수 허용','允许小数','Permitir decimales'],
+ ct_resetConfirm: ['リセット前に確認','Confirm before reset','초기화 전 확인','重置前确认','Confirmar al reiniciar'],
+ ct_limitsNote: ['初期値は未承認のため仮です。','Initial values are provisional and need approval.','초기값은 미승인 임시값입니다.','初始值为未批准临时值。','Los valores iniciales son provisionales.'],
+ ct_note: ['名称・目標・操作パネルは通常画面の見本に反映されます。','Name, goal and panel update the normal-view preview.','이름·목표·조작 패널은 일반 화면 미리보기에 반영됩니다.','名称、目标与操作面板会反映到普通画面预览。','Nombre, meta y panel actualizan la vista previa.'],
+ ct_sample: ['表示例','Sample value','표시 예시','显示示例','Valor de ejemplo'],
+ end_either: ['どちらか','Either counter','둘 중 하나','任一条件','Cualquiera'],
+ end_mainOnly: ['メインのみ','Main only','주 카운터만','仅主计数器','Solo principal'],
+ end_subOnly: ['サブのみ','Secondary only','보조만','仅副计数器','Solo secundario'],
+ end_both: ['両方','Both','둘 다','两者','Ambos'],
+ end_none: ['なし（終了しない）','None (no ending)','없음(종료 안 함)','无（不结束）','Ninguno (sin fin)'],
+
+ // U11 checkpoints
+ cp_enabled: ['チェックポイントを使う','Enable checkpoints','체크포인트 사용','启用检查点','Usar hitos'],
+ cp_auto: ['自動チェックポイント','Automatic checkpoints','자동 체크포인트','自动检查点','Hitos automáticos'],
+ cp_interval: ['一定間隔（%）','Interval (%)','일정 간격 (%)','固定间隔（%）','Intervalo (%)'],
+ cp_intervalHint: ['見本値','Sample value','예시값','示例值','Valor de ejemplo'],
+ cp_manual: ['手動チェックポイント','Manual checkpoints','수동 체크포인트','手动检查点','Hitos manuales'],
+ cp_value: ['数値','Value','숫자','数值','Valor'],
+ cp_label: ['名称','Label','이름','名称','Etiqueta'],
+ cp_add: ['追加','Add','추가','添加','Añadir'],
+ cp_empty: ['手動チェックポイントはありません。','No manual checkpoints.','수동 체크포인트가 없습니다.','没有手动检查点。','No hay hitos manuales.'],
+ cp_note: ['見本です。達成判定と記録は次フェーズで実装します。','Sample only. Achievements and records come in Phase 2.','예시입니다. 달성 판정과 기록은 다음 단계입니다.','仅为示例。达成判定与记录将在下一阶段实现。','Solo ejemplo. La lógica y los registros llegan en la fase 2.'],
+
+ // U11 timer
+ tm_show: ['タイマーを表示','Show timer','타이머 표시','显示计时器','Mostrar temporizador'],
+ tm_position: ['タイマー位置','Timer position','타이머 위치','计时器位置','Posición del temporizador'],
+ tm_autoStart: ['最初の操作で自動開始','Start on first count','첫 조작에 자동 시작','首次操作自动开始','Iniciar al primer conteo'],
+ tm_elapsed: ['経過時間を表示','Show elapsed time','경과 시간 표시','显示经过时间','Mostrar tiempo'],
+ tm_splits: ['チェックポイント時間','Checkpoint times','체크포인트 시간','检查点时间','Tiempos de hitos'],
+ tm_note: ['開始・停止・記録は次フェーズで動作します。','Start, stop and records work in Phase 2.','시작·정지·기록은 다음 단계에서 작동합니다.','开始、停止与记录将在下一阶段运行。','Inicio, parada y registros en la fase 2.'],
+
+ // U11 statistics
+ st_enabled: ['統計を表示','Show statistics','통계 표시','显示统计','Mostrar estadísticas'],
+ st_items: ['統計項目','Statistic items','통계 항목','统计项目','Elementos'],
+ st_show: ['表示','Show','표시','显示','Mostrar'],
+ st_up: ['上へ','Move up','위로','上移','Subir'],
+ st_down: ['下へ','Move down','아래로','下移','Bajar'],
+ st_note: ['各項目の値は通常画面の見本です。計算は次フェーズです。','Values are samples; calculation comes in Phase 2.','각 항목 값은 예시이며 계산은 다음 단계입니다.','各项数值为示例，计算在下一阶段实现。','Los valores son ejemplos; el cálculo llega en la fase 2.'],
+ st_winRate: ['勝率','Win rate','승률','胜率','Victorias %'],
+ st_totalMatches: ['総試合数','Total matches','총 경기 수','总场数','Partidas totales'],
+ st_winsPerHour: ['1時間あたりの勝利数','Wins per hour','시간당 승리 수','每小时胜利数','Victorias por hora'],
+ st_eta: ['目標までの予想時間','Est. time to goal','목표까지 예상 시간','预计达成时间','Tiempo estimado'],
+ st_remaining: ['目標までの残り数','Remaining to goal','목표까지 남은 수','距目标剩余','Restante a la meta'],
+ st_avgMatch: ['平均試合時間','Average match time','평균 경기 시간','平均对局时长','Tiempo medio'],
+ st_rpPerHour: ['1時間あたりのRP増減','RP per hour','시간당 RP 증감','每小时 RP 变化','RP por hora'],
+ st_winStreak: ['現在連勝数','Current win streak','현재 연승','当前连胜','Racha actual'],
+ st_bestStreak: ['最高連勝数','Best win streak','최고 연승','最高连胜','Mejor racha'],
+
+ // U11 operation lock
+ lk_reset: ['リセットをロック','Lock reset','초기화 잠금','锁定重置','Bloquear reinicio'],
+ lk_direct: ['数値直接編集をロック','Lock direct value edit','직접 숫자 편집 잠금','锁定直接编辑数值','Bloquear edición directa'],
+ lk_goal: ['目標変更をロック','Lock goal changes','목표 변경 잠금','锁定目标修改','Bloquear cambio de meta'],
+ lk_preset: ['プリセット切替をロック','Lock preset switching','프리셋 전환 잠금','锁定预设切换','Bloquear cambio de preajuste'],
+ lk_design: ['デザイン・配置をロック','Lock design and layout','디자인·배치 잠금','锁定设计与布局','Bloquear diseño y diseño de pantalla'],
+ lk_shortcuts: ['ショートカット変更をロック','Lock shortcut changes','단축키 변경 잠금','锁定快捷键修改','Bloquear atajos'],
+ lk_note: ['見本です。ロックの実効は次フェーズです。通常の増減は常に許可されます。','Sample only. Enforcement comes in Phase 2; normal counting stays allowed.','예시입니다. 잠금은 다음 단계이며 일반 증감은 항상 허용됩니다.','仅为示例。锁定将在下一阶段生效；通常增减始终可用。','Solo ejemplo. El bloqueo llega en la fase 2; el conteo normal sigue permitido.']
 };
 export function settingsLabel(lang, key) {
  if (!Object.hasOwn(rows, key)) return null;
