@@ -1,7 +1,8 @@
 // TOOL_CONFIG — everything Tally-specific that MAIN_UI must not know about:
 // display name, logo glyph, accent colour, storage namespace, action IDs and
 // Tally-only wording.
-import { renderToolSlot } from '../TOOL_UI/index.js';
+import { renderToolSlot, renderDisplayPreview } from '../TOOL_UI/index.js';
+import { previewStrings } from '../TOOL_UI/preview-i18n.js';
 
 export const TOOL_CONFIG = {
   tool: {
@@ -35,7 +36,7 @@ export const TOOL_CONFIG = {
 
   // No tool-specific display settings exist yet (no history, no buttons),
   // so nothing is registered. The interface is documented in MAIN_UI/README.md.
-  generalSettings: [],
+  generalSettings: [{ id: 'tally-preview', titleKey: 'tool.preview.appearance', render: renderDisplayPreview }],
 
   slots: {
     isolated: true,
@@ -45,6 +46,7 @@ export const TOOL_CONFIG = {
 
   strings: {
     ja: {
+      ...previewStrings.ja,
       'tool.action.increment': '増やす（+1）',
       'tool.action.decrement': '減らす（−1）',
       'tool.action.customIncrement': 'カスタム増加',
@@ -54,6 +56,7 @@ export const TOOL_CONFIG = {
       'tool.action.toggleOverlay': 'オーバーレイ表示切替',
     },
     en: {
+      ...previewStrings.en,
       'tool.action.increment': 'Increment (+1)',
       'tool.action.decrement': 'Decrement (−1)',
       'tool.action.customIncrement': 'Custom increase',
@@ -63,6 +66,7 @@ export const TOOL_CONFIG = {
       'tool.action.toggleOverlay': 'Toggle overlay',
     },
     ko: {
+      ...previewStrings.ko,
       'tool.action.increment': '증가 (+1)',
       'tool.action.decrement': '감소 (−1)',
       'tool.action.customIncrement': '사용자 증가',
@@ -72,6 +76,7 @@ export const TOOL_CONFIG = {
       'tool.action.toggleOverlay': '오버레이 전환',
     },
     zh: {
+      ...previewStrings.zh,
       'tool.action.increment': '增加（+1）',
       'tool.action.decrement': '减少（−1）',
       'tool.action.customIncrement': '自定义增加',
@@ -81,6 +86,7 @@ export const TOOL_CONFIG = {
       'tool.action.toggleOverlay': '切换叠加显示',
     },
     es: {
+      ...previewStrings.es,
       'tool.action.increment': 'Incrementar (+1)',
       'tool.action.decrement': 'Decrementar (−1)',
       'tool.action.customIncrement': 'Aumento personalizado',
