@@ -120,5 +120,210 @@ const extraRows={
     "Color HEX"
   ]
 };
-export function label(lang,key){const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
+const buttonLabels={
+ "mainButtons": [
+  "メイン操作ボタン",
+  "Main controls",
+  "주 조작 버튼",
+  "主操作按钮",
+  "Controles principales"
+ ],
+ "subButtons": [
+  "サブ操作ボタン",
+  "Secondary controls",
+  "보조 조작 버튼",
+  "副操作按钮",
+  "Controles secundarios"
+ ],
+ "custom_enabled": [
+  "カスタムボタン表示",
+  "Show custom buttons",
+  "사용자 버튼 표시",
+  "显示自定义按钮",
+  "Mostrar botones personalizados"
+ ],
+ "custom_arbitrary": [
+  "任意値入力",
+  "Custom amount",
+  "임의 값 입력",
+  "任意数值",
+  "Cantidad libre"
+ ],
+ "custom_direct": [
+  "現在値直接編集",
+  "Edit current value",
+  "현재값 편집",
+  "编辑当前值",
+  "Editar valor actual"
+ ],
+ "custom_button": [
+  "ボタン",
+  "Button",
+  "버튼",
+  "按钮",
+  "Botón"
+ ],
+ "custom_label": [
+  "表示名",
+  "Label",
+  "표시 이름",
+  "显示名称",
+  "Etiqueta"
+ ],
+ "custom_delta": [
+  "増減値",
+  "Delta",
+  "증감값",
+  "增减值",
+  "Incremento"
+ ],
+ "custom_visible": [
+  "表示",
+  "Visible",
+  "표시",
+  "可见",
+  "Visible"
+ ],
+ "custom_icon": [
+  "アイコン",
+  "Icon",
+  "아이콘",
+  "图标",
+  "Icono"
+ ],
+ "icon_none": [
+  "なし",
+  "None",
+  "없음",
+  "无",
+  "Ninguno"
+ ],
+ "icon_plus": [
+  "プラス",
+  "Plus",
+  "더하기",
+  "加号",
+  "Más"
+ ],
+ "icon_minus": [
+  "マイナス",
+  "Minus",
+  "빼기",
+  "减号",
+  "Menos"
+ ],
+ "icon_arrowUp": [
+  "上矢印",
+  "Up arrow",
+  "위 화살표",
+  "上箭头",
+  "Flecha arriba"
+ ],
+ "icon_arrowDown": [
+  "下矢印",
+  "Down arrow",
+  "아래 화살표",
+  "下箭头",
+  "Flecha abajo"
+ ],
+ "icon_star": [
+  "星",
+  "Star",
+  "별",
+  "星形",
+  "Estrella"
+ ],
+ "button_size": [
+  "文字サイズ",
+  "Text size",
+  "글자 크기",
+  "文字大小",
+  "Tamaño de texto"
+ ],
+ "button_width": [
+  "幅",
+  "Width",
+  "너비",
+  "宽度",
+  "Ancho"
+ ],
+ "button_height": [
+  "高さ",
+  "Height",
+  "높이",
+  "高度",
+  "Altura"
+ ],
+ "button_gap": [
+  "間隔",
+  "Spacing",
+  "간격",
+  "间距",
+  "Espaciado"
+ ],
+ "button_radius": [
+  "角丸",
+  "Radius",
+  "모서리",
+  "圆角",
+  "Radio"
+ ],
+ "button_opacity": [
+  "不透明度",
+  "Opacity",
+  "불투명도",
+  "不透明度",
+  "Opacidad"
+ ],
+ "custom_slider": [
+  "スライダー",
+  "Slider",
+  "슬라이더",
+  "滑块",
+  "Deslizador"
+ ],
+ "custom_number": [
+  "数値",
+  "Number",
+  "숫자",
+  "数值",
+  "Número"
+ ],
+ "custom_up": [
+  "上へ",
+  "Move up",
+  "위로",
+  "上移",
+  "Subir"
+ ],
+ "custom_down": [
+  "下へ",
+  "Move down",
+  "아래로",
+  "下移",
+  "Bajar"
+ ],
+ "custom_remove": [
+  "削除",
+  "Remove",
+  "삭제",
+  "删除",
+  "Eliminar"
+ ],
+ "custom_add": [
+  "追加",
+  "Add",
+  "추가",
+  "添加",
+  "Añadir"
+ ],
+ "custom_apply": [
+  "適用",
+  "Apply",
+  "적용",
+  "应用",
+  "Aplicar"
+ ]
+};
+export function label(lang,key){if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
 export const previewStrings=Object.fromEntries(Object.entries(rows).map(([lang,values])=>[lang,{'tool.preview.appearance':values[1]}]));

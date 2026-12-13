@@ -3,11 +3,33 @@ import { createPreviewSettings, PANELS, STATES, previewFixture, gaugeFraction } 
 import { formatPreviewValue } from './appearance.js';
 import { appendAppearanceSettings } from './appearance-settings.js';
 import { label } from './preview-i18n.js';
+import { visibleButtons, buttonCaption } from './custom-buttons.js';
+import { appendCustomButtonSettings } from './custom-button-settings.js';
 
 // Ephemeral visual state, scoped to one mounted document. Never stored or sent.
 const contexts=new WeakMap();
 function node(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function disabledButton(doc,text){const b=node(doc,'button','tally-btn',text);b.type='button';b.disabled=true;return b;}
+function previewControls(doc,a,value,t){
+ const wrapper=node(doc,'div','tally-extra-controls');
+ const buttons=visibleButtons(a.controls);
+ if(buttons.length){
+  const list=node(doc,'div','tally-custom-list');list.style.gap=Math.max(...buttons.map(b=>b.gap))+'px';
+  for(const b of buttons){
+   const button=disabledButton(doc,buttonCaption(b));button.className+=' tally-custom-btn';
+   for(const [k,v] of Object.entries({'--custom-color':b.color,'--custom-size':b.size+'px','--custom-width':b.width+'%','--custom-height':b.height+'px','--custom-gap':b.gap+'px','--custom-radius':b.radius+'px','--custom-opacity':b.opacity/100}))button.style.setProperty(k,String(v));
+   list.append(button);
+  }
+  wrapper.append(list);
+ }
+ for(const [flag,caption,sample,actions] of [['arbitrary','custom_arbitrary','35',['−','+']],['direct','custom_direct',String(value),[t('custom_apply')]]]){
+  if(!a.controls[flag])continue;
+  const row=node(doc,'div','tally-value-edit'),name=node(doc,'label','tally-muted',t(caption)),input=node(doc,'input','tally-preview-input');
+  input.type='number';input.value=sample;input.step='any';input.setAttribute('aria-label',a.name+' '+t(caption));input.disabled=true;
+  name.append(input);row.append(name,...actions.map(k=>disabledButton(doc,k)));wrapper.append(row);
+ }
+ return wrapper.childElementCount?wrapper:null;
+}
 function gauge(doc,a,fraction,color){
  const mode=a.gauge;
  const g=node(doc,'div','tally-gauge tally-gauge--'+mode);g.setAttribute('aria-hidden','true');
@@ -60,6 +82,7 @@ function render(ctx){
  if(a.percentVisible)card.append(node(doc,'span','tally-muted',Math.round(gaugeFraction(value,goal)*100)+'%'));
  const onSub=s.state.startsWith('failure');if(s.message&&f.message&&((role==='sub'&&onSub)||(role==='main'&&!onSub)))card.append(node(doc,'div','tally-message',f.message));
  if(!obs&&s.panel!=='hidden'&&s.panel!=='compact'){const controls=node(doc,'div','tally-controls');controls.append(disabledButton(doc,'−1'),disabledButton(doc,'+1'));card.append(controls);}
+ if(!obs&&s.panel!=='hidden'){const extras=previewControls(doc,a,value,t);if(extras)card.append(extras);}
  return card;
  }
  const primary=counter(s.main,f.win,100,mainColor,'main');
@@ -101,6 +124,8 @@ export function renderDisplayPreview(body){
  }
  appendAppearanceSettings(section,doc,'main',ctx,render);
  appendAppearanceSettings(section,doc,'secondary',ctx,render);
+ appendCustomButtonSettings(section,doc,'main',ctx,render);
+ appendCustomButtonSettings(section,doc,'secondary',ctx,render);
  const restore=node(doc,'button','mui-button',t('restore'));restore.type='button';
  restore.addEventListener('click',()=>{ctx.settings=createPreviewSettings();render(ctx);section.remove();renderDisplayPreview(body);});
  section.append(restore);body.append(section);
