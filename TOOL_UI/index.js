@@ -7,6 +7,8 @@ import { visibleButtons, buttonCaption } from './custom-buttons.js';
 import { appendCustomButtonSettings } from './custom-button-settings.js';
 import { applyTextStyle } from './typography.js';
 import { appendTypographySettings } from './typography-settings.js';
+import { resolveMessage, stateColorFor, createMessagePlayback } from './messages.js';
+import { appendMessageSettings } from './message-settings.js';
 
 // Ephemeral visual state, scoped to one mounted document. Never stored or sent.
 const contexts=new WeakMap();
@@ -55,8 +57,9 @@ function gauge(doc,a,fraction,color){
 }
 function render(ctx){
  const {doc,root,settings:s,obs}=ctx;const t=k=>label(doc.documentElement.lang,k);const f=previewFixture(s.state);
- const mainColor=s.state.startsWith('failure')?s.main.color:f.color||s.main.color;
- const subColor=s.state.startsWith('failure')?f.color:s.secondary.color;
+ const stateColor=stateColorFor(s.messages,s.state,f);
+ const mainColor=s.state.startsWith('failure')?s.main.color:stateColor||s.main.color;
+ const subColor=s.state.startsWith('failure')?stateColor||s.secondary.color:s.secondary.color;
  root.replaceChildren();root.className='tally-preview'+(obs?' tally-obs':'');
  if(!obs)root.append(node(doc,'div','tally-preview-label',t('preview')));
  if(s.attempt)root.append(node(doc,'div','tally-attempt','ATTEMPT #3'));
@@ -74,16 +77,21 @@ function render(ctx){
  const counters=node(doc,'div','tally-counters'+(s.sub?' tally-dual':''));
  function counter(a,value,goal,color,role){
  const card=node(doc,'section','tally-counter tally-panel--'+s.panel);card.dataset.counter=role;card.style.setProperty('--counter-color',color);
- const activeColor=(role==='sub'&&s.state.startsWith('failure'))||(role==='main'&&!s.state.startsWith('failure'))?f.color:null;
+ const activeColor=(role==='sub'&&s.state.startsWith('failure'))||(role==='main'&&!s.state.startsWith('failure'))?stateColor:null;
+ const onSub=s.state.startsWith('failure');
+ const message=((role==='sub'&&onSub)||(role==='main'&&!onSub))?resolveMessage(s.messages,s.state,a.typography.message,s.message,ctx.messagePlayback.expired(s.state)):null;
+ const placeMessage=position=>{if(message?.position===position)card.append(applyTextStyle(node(doc,'div','tally-message',message.text),message.style,'message',message.color));};
  if(a.nameVisible)card.append(applyTextStyle(node(doc,'h2','tally-name',a.name),a.typography.name,'name'));
+ placeMessage('above');
  const amount=node(doc,'div','tally-amount');
  if(!obs&&s.panel==='compact')amount.append(disabledButton(doc,'−1'));
  if(a.number){const v=formatPreviewValue(value,goal,a);const n=node(doc,'div','tally-number');n.append(applyTextStyle(node(doc,'span','tally-current',v.current),a.typography.current,'current',activeColor));if(v.suffix)n.append(applyTextStyle(node(doc,'span','tally-goal',v.suffix),a.typography.goal,'goal'));amount.append(n);}
  if(!obs&&s.panel==='compact')amount.append(disabledButton(doc,'+1'));
  if(amount.childElementCount)card.append(amount);
+ placeMessage('below');
  if(a.gauge!=='none')card.append(gauge(doc,a,gaugeFraction(value,goal,a.reverse),color));
  if(a.percentVisible)card.append(applyTextStyle(node(doc,'span','tally-muted tally-percent',Math.round(gaugeFraction(value,goal)*100)+'%'),a.typography.percent,'percent'));
- const onSub=s.state.startsWith('failure');if(s.message&&f.message&&((role==='sub'&&onSub)||(role==='main'&&!onSub)))card.append(applyTextStyle(node(doc,'div','tally-message',f.message),a.typography.message,'message',activeColor));
+ placeMessage('afterGauge');
  if(!obs&&s.panel!=='hidden'&&s.panel!=='compact'){const controls=node(doc,'div','tally-controls');controls.append(disabledButton(doc,'−1'),disabledButton(doc,'+1'));card.append(controls);}
  if(!obs&&s.panel!=='hidden'){const extras=previewControls(doc,a,value,t);if(extras)card.append(extras);}
  return card;
@@ -101,15 +109,17 @@ export function renderToolSlot(container){
  const doc=container.ownerDocument;const style=node(doc,'style');style.textContent=css;
  const root=node(doc,'div');container.append(style,root);
  const ctx={doc,root,settings:createPreviewSettings(),obs:new URLSearchParams(doc.defaultView.location.search).get('obs')==='true'};
+ ctx.messagePlayback=createMessagePlayback(doc.defaultView,()=>render(ctx));
  contexts.set(doc,ctx);render(ctx);
  const observer=new doc.defaultView.MutationObserver(()=>render(ctx));observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
- return ()=>{observer.disconnect();if(contexts.get(doc)===ctx)contexts.delete(doc);style.remove();root.remove();};
+ return ()=>{ctx.messagePlayback.reset();observer.disconnect();if(contexts.get(doc)===ctx)contexts.delete(doc);style.remove();root.remove();};
 }
 export function renderDisplayPreview(body){
  const doc=body.ownerDocument,ctx=contexts.get(doc);if(!ctx||ctx.obs)return;
  const t=k=>label(doc.documentElement.lang,k);const s=ctx.settings;
  const section=node(doc,'div','tally-preview-settings');
  section.append(node(doc,'p','',t('preview')));
+ const selectState=state=>{if(!STATES.includes(state))return;ctx.messagePlayback.reset();s.state=state;section.querySelector('[data-field=state]').value=state;if(state.startsWith('failure')){s.sub=true;section.querySelector('[data-field=sub]').checked=true;}render(ctx);};
  const fields=[['state',STATES],['panel',PANELS],['sub'],['side',['left','right']],['timer'],['timerPosition',['top','bottom']],['splits'],['stats'],['attempt'],['message']];
  for(const [key,options] of fields){
   const row=node(doc,'label','mui-setting-row');row.style.cssText='display:grid;gap:5px;margin:12px 0;min-width:0';row.append(node(doc,'span','',t(key)));
@@ -118,9 +128,10 @@ export function renderDisplayPreview(body){
   else{input.type='checkbox';input.checked=s[key];}
   input.dataset.field=key;
   input.addEventListener('change',()=>{
+   if(key==='state'){selectState(input.value);return;}
    s[key]=options?input.value:input.checked;
-   if(key==='state'&&s.state.startsWith('failure')){s.sub=true;section.querySelector('[data-field=sub]').checked=true;}
-   if(key==='sub'&&!s.sub&&s.state.startsWith('failure')){s.state='normal';section.querySelector('[data-field=state]').value='normal';}
+   if(key==='sub'&&!s.sub&&s.state.startsWith('failure')){selectState('normal');return;}
+   if(key==='message')ctx.messagePlayback.reset();
    render(ctx);
   });
   row.append(input);section.append(row);
@@ -131,7 +142,8 @@ export function renderDisplayPreview(body){
  appendCustomButtonSettings(section,doc,'secondary',ctx,render);
  appendTypographySettings(section,doc,'main',ctx,render);
  appendTypographySettings(section,doc,'secondary',ctx,render);
+ appendMessageSettings(section,doc,ctx,render,selectState);
  const restore=node(doc,'button','mui-button',t('restore'));restore.type='button';
- restore.addEventListener('click',()=>{ctx.settings=createPreviewSettings();render(ctx);section.remove();renderDisplayPreview(body);});
+ restore.addEventListener('click',()=>{ctx.messagePlayback.reset();ctx.settings=createPreviewSettings();render(ctx);section.remove();renderDisplayPreview(body);});
  section.append(restore);body.append(section);
 }

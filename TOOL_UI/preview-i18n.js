@@ -341,11 +341,11 @@ const typographyLabels={
   "Tipografía secundaria"
  ],
  "type_priority": [
-  "達成・失敗状態の数字とメッセージは状態色を優先します。",
-  "State colors take priority for numbers and messages.",
-  "달성·실패 상태의 숫자와 메시지는 상태 색상이 우선합니다.",
-  "达成或失败时，数字和消息优先使用状态颜色。",
-  "Los colores de estado tienen prioridad en números y mensajes."
+  "数字は状態色を優先。メッセージは状態別設定が個別指定された場合に優先します。",
+  "State colors take priority for values. Explicit state message overrides take priority for messages.",
+  "숫자는 상태 색상이 우선이며 메시지는 상태별 지정이 우선합니다.",
+  "数字优先使用状态色；消息优先使用独立状态设置。",
+  "El valor prioriza el color de estado; el mensaje prioriza sus ajustes específicos."
  ],
  "type_name": [
   "名称",
@@ -523,5 +523,140 @@ const typographyLabels={
   "La carga de archivos se implementará en la siguiente fase. Solo vista previa."
  ]
 };
-export function label(lang,key){if(Object.hasOwn(typographyLabels,key))return typographyLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||typographyLabels[key][1];if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
+const messageLabels={
+ "msg_settings": [
+  "状態別メッセージ",
+  "State messages",
+  "상태별 메시지",
+  "状态消息",
+  "Mensajes por estado"
+ ],
+ "msg_note": [
+  "状態ごとに編集。再生で表示時間を確認できます。直前は静的表示のみ。",
+  "Edit each state. Replay checks display time; near-goal states stay static.",
+  "상태별 편집. 재생으로 표시 시간을 확인합니다. 직전 상태는 정적 표시.",
+  "逐状态编辑。播放可检查显示时长；接近目标时仅静态显示。",
+  "Edita cada estado. Reproduce para comprobar la duración; los avisos previos son estáticos."
+ ],
+ "msg_enabled": [
+  "この状態のメッセージ表示",
+  "Show this state message",
+  "이 상태 메시지 표시",
+  "显示此状态消息",
+  "Mostrar mensaje de este estado"
+ ],
+ "msg_text": [
+  "メッセージ内容",
+  "Message text",
+  "메시지 내용",
+  "消息内容",
+  "Texto del mensaje"
+ ],
+ "msg_stateColor": [
+  "数字・ゲージの状態色",
+  "State color for value and gauge",
+  "숫자·게이지 상태 색상",
+  "数字与进度条状态色",
+  "Color de estado del valor e indicador"
+ ],
+ "msg_color": [
+  "メッセージ色",
+  "Message color",
+  "메시지 색상",
+  "消息颜色",
+  "Color del mensaje"
+ ],
+ "msg_customColor": [
+  "個別の色を使用",
+  "Use state-specific color",
+  "상태별 색상 사용",
+  "使用独立颜色",
+  "Usar color específico"
+ ],
+ "msg_customScale": [
+  "個別サイズを使用",
+  "Use state-specific scale",
+  "상태별 크기 사용",
+  "使用独立大小",
+  "Usar escala específica"
+ ],
+ "msg_customWeight": [
+  "個別の太さを使用",
+  "Use state-specific weight",
+  "상태별 굵기 사용",
+  "使用独立字重",
+  "Usar grosor específico"
+ ],
+ "msg_position": [
+  "表示位置",
+  "Message position",
+  "표시 위치",
+  "显示位置",
+  "Posición del mensaje"
+ ],
+ "msg_pos_above": [
+  "数値の上",
+  "Above value",
+  "숫자 위",
+  "数值上方",
+  "Encima del valor"
+ ],
+ "msg_pos_below": [
+  "数値の下",
+  "Below value",
+  "숫자 아래",
+  "数值下方",
+  "Debajo del valor"
+ ],
+ "msg_pos_afterGauge": [
+  "ゲージの下",
+  "After gauge",
+  "게이지 아래",
+  "进度条下方",
+  "Después del indicador"
+ ],
+ "msg_scale": [
+  "文字サイズ（%）",
+  "Message scale (%)",
+  "글자 크기 (%)",
+  "文字大小 (%)",
+  "Escala del mensaje (%)"
+ ],
+ "msg_weight": [
+  "文字の太さ",
+  "Message weight",
+  "글자 굵기",
+  "文字字重",
+  "Grosor del mensaje"
+ ],
+ "msg_duration": [
+  "表示時間（秒）",
+  "Duration (seconds)",
+  "표시 시간 (초)",
+  "显示时长（秒）",
+  "Duración (segundos)"
+ ],
+ "msg_persistent": [
+  "終了状態の間は表示を維持します。",
+  "Remains visible throughout the final state.",
+  "종료 상태 동안 계속 표시합니다.",
+  "结束状态期间持续显示。",
+  "Permanece visible durante el estado final."
+ ],
+ "msg_preview": [
+  "表示時間をプレビュー",
+  "Preview display duration",
+  "표시 시간 미리보기",
+  "预览显示时长",
+  "Previsualizar duración"
+ ],
+ "msg_reset": [
+  "この状態を初期化",
+  "Reset this state",
+  "이 상태 초기화",
+  "重置此状态",
+  "Restablecer este estado"
+ ]
+};
+export function label(lang,key){if(Object.hasOwn(messageLabels,key))return messageLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||messageLabels[key][1];if(Object.hasOwn(typographyLabels,key))return typographyLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||typographyLabels[key][1];if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
 export const previewStrings=Object.fromEntries(Object.entries(rows).map(([lang,values])=>[lang,{'tool.preview.appearance':values[1]}]));

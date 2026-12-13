@@ -17,3 +17,5 @@
 .tally-percent{font-size:calc(.8rem*var(--tally-text-scale,1))}
 .tally-message{font-size:calc(clamp(.8rem,3vw,1.2rem)*var(--tally-text-scale,1))}
 .tally-name,.tally-current,.tally-goal,.tally-message,.tally-percent{overflow-wrap:anywhere;min-width:0}
+
+.tally-message{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
