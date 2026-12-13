@@ -1,4 +1,5 @@
 import { createControls } from './custom-buttons.js';
+import { createTypography } from './typography.js';
 // Phase 1 only: independent visual settings, not actual counter or goal state.
 export const GAUGE_LIMITS = Object.freeze({
  thickness: Object.freeze({min:2,max:40,initial:12}),
@@ -10,7 +11,7 @@ export const GAUGE_LIMITS = Object.freeze({
 export const VALUE_MODES = Object.freeze(['total','remaining','percentage','current']);
 export function createAppearance(role='main'){
  return {name:role==='sub'?'LOSE':'WIN',color:role==='sub'?'#EF4444':'#FBBF24',
-  controls:createControls(role),nameVisible:true,number:true,goalVisible:true,percentVisible:true,gauge:'standard',reverse:false,mode:'total',unit:'',
+  controls:createControls(role),typography:createTypography(),nameVisible:true,number:true,goalVisible:true,percentVisible:true,gauge:'standard',reverse:false,mode:'total',unit:'',
   ...Object.fromEntries(Object.entries(GAUGE_LIMITS).map(([key,rule])=>[key,rule.initial]))};
 }
 export function normalizeGaugeInput(key,raw,previous,commit=false){

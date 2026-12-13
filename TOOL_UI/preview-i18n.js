@@ -325,5 +325,203 @@ const buttonLabels={
   "Aplicar"
  ]
 };
-export function label(lang,key){if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
+const typographyLabels={
+ "type_main": [
+  "メイン文字設定",
+  "Main typography",
+  "주 카운터 글꼴",
+  "主计数器文字",
+  "Tipografía principal"
+ ],
+ "type_sub": [
+  "サブ文字設定",
+  "Secondary typography",
+  "보조 카운터 글꼴",
+  "副计数器文字",
+  "Tipografía secundaria"
+ ],
+ "type_priority": [
+  "達成・失敗状態の数字とメッセージは状態色を優先します。",
+  "State colors take priority for numbers and messages.",
+  "달성·실패 상태의 숫자와 메시지는 상태 색상이 우선합니다.",
+  "达成或失败时，数字和消息优先使用状态颜色。",
+  "Los colores de estado tienen prioridad en números y mensajes."
+ ],
+ "type_name": [
+  "名称",
+  "Name",
+  "이름",
+  "名称",
+  "Nombre"
+ ],
+ "type_current": [
+  "現在値",
+  "Current value",
+  "현재값",
+  "当前值",
+  "Valor actual"
+ ],
+ "type_goal": [
+  "目標値・単位",
+  "Goal / unit",
+  "목표값 / 단위",
+  "目标值 / 单位",
+  "Meta / unidad"
+ ],
+ "type_percent": [
+  "達成率",
+  "Progress percentage",
+  "달성률",
+  "达成率",
+  "Porcentaje"
+ ],
+ "type_message": [
+  "メッセージ",
+  "Message",
+  "메시지",
+  "消息",
+  "Mensaje"
+ ],
+ "type_font": [
+  "フォント",
+  "Font",
+  "글꼴",
+  "字体",
+  "Fuente"
+ ],
+ "type_font_sans": [
+  "サンセリフ",
+  "Sans serif",
+  "산세리프",
+  "无衬线",
+  "Sans serif"
+ ],
+ "type_font_mono": [
+  "等幅",
+  "Monospace",
+  "고정폭",
+  "等宽",
+  "Monoespaciada"
+ ],
+ "type_font_serif": [
+  "セリフ",
+  "Serif",
+  "세리프",
+  "衬线",
+  "Serif"
+ ],
+ "type_customColor": [
+  "文字色を指定",
+  "Custom text color",
+  "텍스트 색상 지정",
+  "自定义文字颜色",
+  "Color de texto personalizado"
+ ],
+ "type_color": [
+  "文字色",
+  "Text color",
+  "텍스트 색상",
+  "文字颜色",
+  "Color del texto"
+ ],
+ "type_outline": [
+  "輪郭のみ（縁取り幅が必要）",
+  "Outline only (requires stroke width)",
+  "윤곽만 (테두리 두께 필요)",
+  "仅轮廓（需要描边宽度）",
+  "Solo contorno (requiere grosor)"
+ ],
+ "type_strokeColor": [
+  "縁取り色",
+  "Stroke color",
+  "테두리 색상",
+  "描边颜色",
+  "Color del contorno"
+ ],
+ "type_shadow": [
+  "影を表示",
+  "Show shadow",
+  "그림자 표시",
+  "显示阴影",
+  "Mostrar sombra"
+ ],
+ "type_shadowColor": [
+  "影の色",
+  "Shadow color",
+  "그림자 색상",
+  "阴影颜色",
+  "Color de sombra"
+ ],
+ "type_scale": [
+  "文字サイズ（%）",
+  "Text scale (%)",
+  "글자 크기 (%)",
+  "文字大小 (%)",
+  "Escala de texto (%)"
+ ],
+ "type_weight": [
+  "太さ",
+  "Weight",
+  "굵기",
+  "字重",
+  "Grosor"
+ ],
+ "type_spacing": [
+  "字間（px）",
+  "Letter spacing (px)",
+  "자간 (px)",
+  "字间距 (px)",
+  "Espaciado (px)"
+ ],
+ "type_stroke": [
+  "縁取り幅（px）",
+  "Stroke width (px)",
+  "테두리 두께 (px)",
+  "描边宽度 (px)",
+  "Ancho del contorno (px)"
+ ],
+ "type_shadowX": [
+  "影の横位置（px）",
+  "Shadow X (px)",
+  "그림자 X (px)",
+  "阴影 X (px)",
+  "Sombra X (px)"
+ ],
+ "type_shadowY": [
+  "影の縦位置（px）",
+  "Shadow Y (px)",
+  "그림자 Y (px)",
+  "阴影 Y (px)",
+  "Sombra Y (px)"
+ ],
+ "type_shadowBlur": [
+  "影のぼかし（px）",
+  "Shadow blur (px)",
+  "그림자 흐림 (px)",
+  "阴影模糊 (px)",
+  "Difuminado (px)"
+ ],
+ "type_reset": [
+  "この文字を初期化",
+  "Reset this text style",
+  "이 글꼴 설정 초기화",
+  "重置此文字样式",
+  "Restablecer este texto"
+ ],
+ "type_file": [
+  "カスタムフォント（TTF/OTF/WOFF2）",
+  "Custom font (TTF/OTF/WOFF2)",
+  "사용자 글꼴 (TTF/OTF/WOFF2)",
+  "自定义字体（TTF/OTF/WOFF2）",
+  "Fuente personalizada (TTF/OTF/WOFF2)"
+ ],
+ "type_file_note": [
+  "ファイル読み込みは次のフェーズ。現在は見本のみ。",
+  "File loading is for the next phase. Preview only.",
+  "파일 불러오기는 다음 단계에서 지원합니다. 미리보기 전용.",
+  "文件加载将在下一阶段实现。目前仅为预览。",
+  "La carga de archivos se implementará en la siguiente fase. Solo vista previa."
+ ]
+};
+export function label(lang,key){if(Object.hasOwn(typographyLabels,key))return typographyLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||typographyLabels[key][1];if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
 export const previewStrings=Object.fromEntries(Object.entries(rows).map(([lang,values])=>[lang,{'tool.preview.appearance':values[1]}]));

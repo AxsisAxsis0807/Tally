@@ -5,6 +5,8 @@ import { appendAppearanceSettings } from './appearance-settings.js';
 import { label } from './preview-i18n.js';
 import { visibleButtons, buttonCaption } from './custom-buttons.js';
 import { appendCustomButtonSettings } from './custom-button-settings.js';
+import { applyTextStyle } from './typography.js';
+import { appendTypographySettings } from './typography-settings.js';
 
 // Ephemeral visual state, scoped to one mounted document. Never stored or sent.
 const contexts=new WeakMap();
@@ -72,15 +74,16 @@ function render(ctx){
  const counters=node(doc,'div','tally-counters'+(s.sub?' tally-dual':''));
  function counter(a,value,goal,color,role){
  const card=node(doc,'section','tally-counter tally-panel--'+s.panel);card.dataset.counter=role;card.style.setProperty('--counter-color',color);
- if(a.nameVisible)card.append(node(doc,'h2','tally-name',a.name));
+ const activeColor=(role==='sub'&&s.state.startsWith('failure'))||(role==='main'&&!s.state.startsWith('failure'))?f.color:null;
+ if(a.nameVisible)card.append(applyTextStyle(node(doc,'h2','tally-name',a.name),a.typography.name,'name'));
  const amount=node(doc,'div','tally-amount');
  if(!obs&&s.panel==='compact')amount.append(disabledButton(doc,'−1'));
- if(a.number){const v=formatPreviewValue(value,goal,a);const n=node(doc,'div','tally-number');n.append(node(doc,'span','tally-current',v.current));if(v.suffix)n.append(node(doc,'span','tally-goal',v.suffix));amount.append(n);}
+ if(a.number){const v=formatPreviewValue(value,goal,a);const n=node(doc,'div','tally-number');n.append(applyTextStyle(node(doc,'span','tally-current',v.current),a.typography.current,'current',activeColor));if(v.suffix)n.append(applyTextStyle(node(doc,'span','tally-goal',v.suffix),a.typography.goal,'goal'));amount.append(n);}
  if(!obs&&s.panel==='compact')amount.append(disabledButton(doc,'+1'));
  if(amount.childElementCount)card.append(amount);
  if(a.gauge!=='none')card.append(gauge(doc,a,gaugeFraction(value,goal,a.reverse),color));
- if(a.percentVisible)card.append(node(doc,'span','tally-muted',Math.round(gaugeFraction(value,goal)*100)+'%'));
- const onSub=s.state.startsWith('failure');if(s.message&&f.message&&((role==='sub'&&onSub)||(role==='main'&&!onSub)))card.append(node(doc,'div','tally-message',f.message));
+ if(a.percentVisible)card.append(applyTextStyle(node(doc,'span','tally-muted tally-percent',Math.round(gaugeFraction(value,goal)*100)+'%'),a.typography.percent,'percent'));
+ const onSub=s.state.startsWith('failure');if(s.message&&f.message&&((role==='sub'&&onSub)||(role==='main'&&!onSub)))card.append(applyTextStyle(node(doc,'div','tally-message',f.message),a.typography.message,'message',activeColor));
  if(!obs&&s.panel!=='hidden'&&s.panel!=='compact'){const controls=node(doc,'div','tally-controls');controls.append(disabledButton(doc,'−1'),disabledButton(doc,'+1'));card.append(controls);}
  if(!obs&&s.panel!=='hidden'){const extras=previewControls(doc,a,value,t);if(extras)card.append(extras);}
  return card;
@@ -126,6 +129,8 @@ export function renderDisplayPreview(body){
  appendAppearanceSettings(section,doc,'secondary',ctx,render);
  appendCustomButtonSettings(section,doc,'main',ctx,render);
  appendCustomButtonSettings(section,doc,'secondary',ctx,render);
+ appendTypographySettings(section,doc,'main',ctx,render);
+ appendTypographySettings(section,doc,'secondary',ctx,render);
  const restore=node(doc,'button','mui-button',t('restore'));restore.type='button';
  restore.addEventListener('click',()=>{ctx.settings=createPreviewSettings();render(ctx);section.remove();renderDisplayPreview(body);});
  section.append(restore);body.append(section);
