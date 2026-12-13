@@ -8,6 +8,7 @@
 //   config.actions[{ id, labelKey, defaultKeys, handler? }]
 //   config.strings{ ja|en|ko|zh|es: { key: text } }
 //   config.generalSettings[{ id, title|titleKey, render(container, api) }]
+//   config.menuSettings[{ id, title|titleKey, render(container, api) }]
 //   config.slots  { tool?(el|shadowRoot), footer?(el), isolated? }
 //   config.toolSettings { defaults, arrayItems?, validate(path, value) }
 //
@@ -53,6 +54,7 @@ function normalizeConfig(raw) {
     actions: Array.isArray(config.actions) ? config.actions : [],
     strings: config.strings || {},
     generalSettings: Array.isArray(config.generalSettings) ? config.generalSettings : [],
+    menuSettings: Array.isArray(config.menuSettings) ? config.menuSettings : [],
     slots: config.slots || {},
     toolSettings: config.toolSettings || null,
   };

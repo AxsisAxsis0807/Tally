@@ -1,5 +1,6 @@
 import { createAppearance } from './appearance.js';
 import { createMessages } from './messages.js';
+import { createAnimations } from './animations.js';
 // Phase 1 visual fixtures only. No counter, storage or timer engine.
 export const STATES = ['normal','checkpointNear','checkpoint','goalNear','success','failureNear','failure'];
 export const GAUGES = Object.freeze(['standard','segments','circle','gradient','none']);
@@ -20,4 +21,4 @@ export function gaugeFraction(value,goal,reverse=false) {
  return reverse?1-ratio:ratio;
 }
 
-export function createPreviewSettings(){return {...DEFAULT_PREVIEW,main:createAppearance('main'),secondary:createAppearance('sub'),messages:createMessages(FIXTURES)};}
+export function createPreviewSettings(){return {...DEFAULT_PREVIEW,main:createAppearance('main'),secondary:createAppearance('sub'),messages:createMessages(FIXTURES),animation:createAnimations()};}

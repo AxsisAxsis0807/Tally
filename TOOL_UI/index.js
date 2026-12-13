@@ -9,9 +9,10 @@ import { applyTextStyle } from './typography.js';
 import { appendTypographySettings } from './typography-settings.js';
 import { resolveMessage, stateColorFor, createMessagePlayback } from './messages.js';
 import { appendMessageSettings } from './message-settings.js';
+import { createEffectLayer, playEffect, eventForState } from './animations.js';
+import { setPreviewContext, getPreviewContext, deletePreviewContext } from './preview-registry.js';
 
 // Ephemeral visual state, scoped to one mounted document. Never stored or sent.
-const contexts=new WeakMap();
 function node(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function disabledButton(doc,text){const b=node(doc,'button','tally-btn',text);b.type='button';b.disabled=true;return b;}
 function previewControls(doc,a,value,t){
@@ -60,7 +61,7 @@ function render(ctx){
  const stateColor=stateColorFor(s.messages,s.state,f);
  const mainColor=s.state.startsWith('failure')?s.main.color:stateColor||s.main.color;
  const subColor=s.state.startsWith('failure')?stateColor||s.secondary.color:s.secondary.color;
- root.replaceChildren();root.className='tally-preview'+(obs?' tally-obs':'');
+ root.replaceChildren();root.className='tally-preview'+(obs?' tally-obs':'');root.append(createEffectLayer(doc));
  if(!obs)root.append(node(doc,'div','tally-preview-label',t('preview')));
  if(s.attempt)root.append(node(doc,'div','tally-attempt','ATTEMPT #3'));
  const timing=node(doc,'section','tally-timing');
@@ -110,16 +111,16 @@ export function renderToolSlot(container){
  const root=node(doc,'div');container.append(style,root);
  const ctx={doc,root,settings:createPreviewSettings(),obs:new URLSearchParams(doc.defaultView.location.search).get('obs')==='true'};
  ctx.messagePlayback=createMessagePlayback(doc.defaultView,()=>render(ctx));
- contexts.set(doc,ctx);render(ctx);
+ setPreviewContext(doc,ctx);render(ctx);
  const observer=new doc.defaultView.MutationObserver(()=>render(ctx));observer.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
- return ()=>{ctx.messagePlayback.reset();observer.disconnect();if(contexts.get(doc)===ctx)contexts.delete(doc);style.remove();root.remove();};
+ return ()=>{ctx.messagePlayback.reset();observer.disconnect();if(getPreviewContext(doc)===ctx)deletePreviewContext(doc);style.remove();root.remove();};
 }
 export function renderDisplayPreview(body){
- const doc=body.ownerDocument,ctx=contexts.get(doc);if(!ctx||ctx.obs)return;
+ const doc=body.ownerDocument,ctx=getPreviewContext(doc);if(!ctx||ctx.obs)return;
  const t=k=>label(doc.documentElement.lang,k);const s=ctx.settings;
  const section=node(doc,'div','tally-preview-settings');
  section.append(node(doc,'p','',t('preview')));
- const selectState=state=>{if(!STATES.includes(state))return;ctx.messagePlayback.reset();s.state=state;section.querySelector('[data-field=state]').value=state;if(state.startsWith('failure')){s.sub=true;section.querySelector('[data-field=sub]').checked=true;}render(ctx);};
+   const selectState=state=>{if(!STATES.includes(state))return;ctx.messagePlayback.reset();s.state=state;section.querySelector('[data-field=state]').value=state;if(state.startsWith('failure')){s.sub=true;section.querySelector('[data-field=sub]').checked=true;}render(ctx);const fx=eventForState(state);if(fx)playEffect(ctx.root,doc,s.animation,fx,doc.defaultView);};
  const fields=[['state',STATES],['panel',PANELS],['sub'],['side',['left','right']],['timer'],['timerPosition',['top','bottom']],['splits'],['stats'],['attempt'],['message']];
  for(const [key,options] of fields){
   const row=node(doc,'label','mui-setting-row');row.style.cssText='display:grid;gap:5px;margin:12px 0;min-width:0';row.append(node(doc,'span','',t(key)));

@@ -12,7 +12,16 @@ import { renderIntegrations } from './settings/integrations.js';
 export function buildMenuViews(ctx) {
   const { t } = ctx;
 
+  // Tool-owned pages are injected through the config registration port, so
+  // MAIN_UI never imports TOOL_* and keeps its own pages untouched.
+  const toolPages = (ctx.config.menuSettings || []).map((section) => ({
+    id: `tool:${section.id}`,
+    label: () => ctx.resolveSectionTitle(section),
+    render: (body, api) => section.render(body, { ...ctx, api }),
+  }));
+
   const settingsPages = [
+    ...toolPages,
     { id: 'keybinds', label: () => t('settings.keybinds'), render: (body, api) => renderKeybinds(body, { ...ctx, api }) },
     { id: 'broadcast', label: () => t('settings.broadcast'), render: (body, api) => renderBroadcast(body, { ...ctx, api }) },
     { id: 'sound', label: () => t('settings.sound'), render: (body, api) => renderSound(body, { ...ctx, api }) },

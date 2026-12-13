@@ -152,3 +152,13 @@
 - Freebuff側差分はCSS2ファイルとPROGRESS.mdのみ。両CSSの本体側blobは共通祖先と同一のため、Freebuffのblobをそのまま採用。その他のコード、設定、テストは本体側を保持。両履歴を残す。
 - Axion教材化用の修正前後コミットを保存。ロゴと名前の間隔、狭幅ヘッダー、配信背景選択行、無効ボタンの可読性の改善はFreebuff報告に基づく。統合後の描画と再現テストが未確認のため、確定教材化は保留。
 - 次工程: 統合差分の検証、U10以降のPhase 1。main/公開は変更しない。
+
+### 2026-12-13 — Tally本体 Phase 1 U10 アニメーション・視覚演出（Freebuff）
+- 基準コミット: 05177e14d63875820bbba3f711466a9db61f6dbf（feat/tally-phase1-ui 最新。freebuff作業ブランチをfast-forwardで合流）
+- 対象仕様: U10。
+- 実装: 数値増減・ゲージ伸縮・段階達成・最終達成・失敗の5イベントを個別設定（ON/OFF、種類、速度、継続時間、強度、色、プレビュー再生、初期化）。紙吹雪・バースト・波紋・発光・振動・フェード等のCSS演出を追加。状態切替時に対応演出を通常画面で再生。達成は紙吹雪等、段階は控えめな波紋で格差を付けた。`prefers-reduced-motion` と共通アニメーションOFF時は演出を止める。
+- 登録口: MAIN_UIに `config.menuSettings`（ハンバーガー左ドロワーへの固有ページ登録口）を追加。MAIN_UIからTOOL_*は参照しない。既存ページは維持し、固有ページを先頭に表示。
+- 変更ファイル: MAIN_UI/index.js、MAIN_UI/components/menu-drawer.js、TOOL_CONFIG/index.js、TOOL_UI/animations.js、TOOL_UI/animation-settings.js、TOOL_UI/preview-registry.js、TOOL_UI/settings-i18n.js、TOOL_UI/preview-i18n.js、TOOL_UI/preview-model.js、TOOL_UI/index.js、TOOL_UI/preview.css、tests/tally-animations.test.mjs、PROGRESS.md。
+- 検証: `npm ci` 成功。対象JSの構文確認成功。`npm test` 138/138成功（既存127＋追加11）。`npm run build` 成功。
+- 未検証: 実ブラウザでの演出の見え方、紙吹雪の描画負荷、OBS透過時の演出、実機（iPhone/Android）、Safari/WebKit・Firefox。
+- 次工程: U11（ハンバーガー内のTally固有設定）。Phase 1は未完了。mainへのマージ・公開はしない。

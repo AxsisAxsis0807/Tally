@@ -2,6 +2,7 @@
 // display name, logo glyph, accent colour, storage namespace, action IDs and
 // Tally-only wording.
 import { renderToolSlot, renderDisplayPreview } from '../TOOL_UI/index.js';
+import { appendAnimationSettings } from '../TOOL_UI/animation-settings.js';
 import { previewStrings } from '../TOOL_UI/preview-i18n.js';
 
 export const TOOL_CONFIG = {
@@ -37,6 +38,16 @@ export const TOOL_CONFIG = {
   // Phase 1 display preview registration; actual settings persist in Phase 2.
   generalSettings: [{ id: 'tally-preview', titleKey: 'tool.preview.appearance', render: renderDisplayPreview }],
 
+  // Tally-only pages in the left drawer. Shared pages (keys, broadcast, sound)
+  // stay owned by MAIN_UI.
+  menuSettings: [
+    {
+      id: 'tally-animation',
+      titleKey: 'tool.menu.animation',
+      render: (body, api) => appendAnimationSettings(body, body.ownerDocument, api),
+    },
+  ],
+
   slots: {
     isolated: true,
     tool: renderToolSlot,
@@ -46,6 +57,7 @@ export const TOOL_CONFIG = {
   strings: {
     ja: {
       ...previewStrings.ja,
+      'tool.menu.animation': 'Tally演出',
       'tool.action.increment': '増やす（+1）',
       'tool.action.decrement': '減らす（−1）',
       'tool.action.customIncrement': 'カスタム増加',
@@ -56,6 +68,7 @@ export const TOOL_CONFIG = {
     },
     en: {
       ...previewStrings.en,
+      'tool.menu.animation': 'Tally effects',
       'tool.action.increment': 'Increment (+1)',
       'tool.action.decrement': 'Decrement (−1)',
       'tool.action.customIncrement': 'Custom increase',
@@ -66,6 +79,7 @@ export const TOOL_CONFIG = {
     },
     ko: {
       ...previewStrings.ko,
+      'tool.menu.animation': 'Tally 연출',
       'tool.action.increment': '증가 (+1)',
       'tool.action.decrement': '감소 (−1)',
       'tool.action.customIncrement': '사용자 증가',
@@ -76,6 +90,7 @@ export const TOOL_CONFIG = {
     },
     zh: {
       ...previewStrings.zh,
+      'tool.menu.animation': 'Tally 演出',
       'tool.action.increment': '增加（+1）',
       'tool.action.decrement': '减少（−1）',
       'tool.action.customIncrement': '自定义增加',
@@ -86,6 +101,7 @@ export const TOOL_CONFIG = {
     },
     es: {
       ...previewStrings.es,
+      'tool.menu.animation': 'Efectos de Tally',
       'tool.action.increment': 'Incrementar (+1)',
       'tool.action.decrement': 'Decrementar (−1)',
       'tool.action.customIncrement': 'Aumento personalizado',

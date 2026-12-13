@@ -1,4 +1,5 @@
 // Localized labels for this visual slice; example challenge messages are intentional English defaults.
+import { settingsLabel } from './settings-i18n.js';
 const keys=['preview','appearance','state','gauge','panel','sub','side','timer','splits','stats','attempt','number','reverse','timerPosition','message','normal','checkpointNear','checkpoint','goalNear','success','failureNear','failure','standard','segments','circle','gradient','none','compact','touch','hidden','left','right','top','bottom','reset','undo','redo','locked','elapsed','rate','matches','remaining','final','restore','inactive'];
 const rows={
  ja:['UIプレビュー（記録・保存なし）','Tally 表示プレビュー','状態','ゲージ','操作パネル','サブカウンター','サブの位置','タイマー','チェックポイント時間','統計','挑戦回数','数値','減少ゲージ','タイマー位置','メッセージ','通常','段階直前','段階達成','最終直前','成功','失敗直前','失敗','標準','セグメント','円形','グラデーション','なし','コンパクト','タッチ','非表示','左','右','上','下','リセット','元に戻す','やり直す','ロック','経過時間','勝率','試合数','残り','最終時間','見本を初期化','内部処理は次フェーズ'],
@@ -658,5 +659,5 @@ const messageLabels={
   "Restablecer este estado"
  ]
 };
-export function label(lang,key){if(Object.hasOwn(messageLabels,key))return messageLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||messageLabels[key][1];if(Object.hasOwn(typographyLabels,key))return typographyLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||typographyLabels[key][1];if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
+export function label(lang,key){const own=settingsLabel(lang,key);if(own!==null)return own;if(Object.hasOwn(messageLabels,key))return messageLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||messageLabels[key][1];if(Object.hasOwn(typographyLabels,key))return typographyLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||typographyLabels[key][1];if(Object.hasOwn(buttonLabels,key))return buttonLabels[key][['ja','en','ko','zh','es'].indexOf(lang)]||buttonLabels[key][1];const extra=extraKeys.indexOf(key);if(extra>=0)return (extraRows[lang]||extraRows.en)[extra];const i=keys.indexOf(key);return (rows[lang]||rows.en)[i]||key;}
 export const previewStrings=Object.fromEntries(Object.entries(rows).map(([lang,values])=>[lang,{'tool.preview.appearance':values[1]}]));

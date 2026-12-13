@@ -19,3 +19,35 @@
 .tally-name,.tally-current,.tally-goal,.tally-message,.tally-percent{overflow-wrap:anywhere;min-width:0}
 
 .tally-message{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+
+/* U10 effects: preview only, never a record or judgement. */
+.tally-preview{position:relative}
+.tally-fx-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6;border-radius:14px}
+.tally-fx{position:absolute;inset:0;pointer-events:none}
+.tally-fx-piece{position:absolute;top:-14px;border-radius:2px;opacity:.95;animation:tally-fall var(--fx-duration) cubic-bezier(.2,.6,.3,1) forwards}
+.tally-fx-ring{position:absolute;left:50%;top:50%;width:min(62%,420px);aspect-ratio:1;translate:-50% -50%;border:3px solid var(--fx-color);border-radius:50%;opacity:0;animation:tally-ring var(--fx-duration) ease-out forwards}
+.tally-preview[data-fx="valueChange"][data-fx-type="pop"] .tally-number{animation:tally-pop var(--fx-duration) ease-out}
+.tally-preview[data-fx="valueChange"][data-fx-type="slide"] .tally-number{animation:tally-slide var(--fx-duration) ease-out}
+.tally-preview[data-fx="valueChange"][data-fx-type="flash"] .tally-number{animation:tally-flash var(--fx-duration) ease-out}
+.tally-preview[data-fx="gauge"][data-fx-type="smooth"] .tally-gauge{animation:tally-glow var(--fx-duration) ease-out}
+.tally-preview[data-fx="gauge"][data-fx-type="overshoot"] .tally-gauge{animation:tally-overshoot var(--fx-duration) cubic-bezier(.34,1.56,.64,1)}
+.tally-preview[data-fx="gauge"][data-fx-type="pulse"] .tally-gauge{animation:tally-pulse var(--fx-duration) ease-in-out}
+.tally-preview[data-fx="checkpoint"][data-fx-type="glow"] .tally-counter,.tally-preview[data-fx="goal"][data-fx-type="glow"] .tally-counter{animation:tally-glow var(--fx-duration) ease-out}
+.tally-preview[data-fx="checkpoint"][data-fx-type="flash"] .tally-counter,.tally-preview[data-fx="goal"][data-fx-type="flash"] .tally-counter{animation:tally-flash var(--fx-duration) ease-out}
+.tally-preview[data-fx="failure"][data-fx-type="shake"] .tally-counter{animation:tally-shake var(--fx-duration) cubic-bezier(.36,.07,.19,.97)}
+.tally-preview[data-fx="failure"][data-fx-type="flash"] .tally-counters{animation:tally-alert var(--fx-duration) ease-out}
+.tally-preview[data-fx="failure"][data-fx-type="fade"] .tally-counters{animation:tally-fade var(--fx-duration) ease-out}
+@keyframes tally-fall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}100%{opacity:0;transform:translate3d(var(--fx-drift,0px),min(72vh,520px),0) rotate(var(--fx-rotate,360deg))}}
+@keyframes tally-ring{0%{opacity:.85;transform:scale(.25)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes tally-pop{0%{transform:scale(1)}45%{transform:scale(calc(1 + var(--fx-intensity,50)/400))}100%{transform:scale(1)}}
+@keyframes tally-slide{0%{opacity:.35;transform:translateY(calc(var(--fx-intensity,50)*.25px))}100%{opacity:1;transform:none}}
+@keyframes tally-flash{0%{opacity:.35}45%{opacity:1}100%{opacity:1}}
+@keyframes tally-glow{0%{filter:brightness(1)}40%{filter:brightness(calc(1 + var(--fx-intensity,50)/100)) drop-shadow(0 0 calc(var(--fx-intensity,50)*.16px) var(--fx-color))}100%{filter:brightness(1)}}
+@keyframes tally-overshoot{0%{transform:scaleX(.92)}55%{transform:scaleX(calc(1 + var(--fx-intensity,50)/900))}100%{transform:scaleX(1)}}
+@keyframes tally-pulse{0%,100%{opacity:1}50%{opacity:calc(1 - var(--fx-intensity,50)/220)}}
+@keyframes tally-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(calc(var(--fx-intensity,50)*-.09px))}40%{transform:translateX(calc(var(--fx-intensity,50)*.09px))}60%{transform:translateX(calc(var(--fx-intensity,50)*-.06px))}80%{transform:translateX(calc(var(--fx-intensity,50)*.05px))}}
+@keyframes tally-alert{0%{box-shadow:0 0 0 0 var(--fx-color)}45%{box-shadow:0 0 0 calc(var(--fx-intensity,50)*.1px) color-mix(in srgb,var(--fx-color) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes tally-fade{0%{opacity:1}100%{opacity:.55}}
+.mui-root[data-motion="off"] .tally-fx-layer{display:none}
+.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-counter,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-number,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-gauge,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-counters{animation:none}
+@media (prefers-reduced-motion:reduce){.tally-fx-layer{display:none}.tally-preview[data-fx] .tally-counter,.tally-preview[data-fx] .tally-number,.tally-preview[data-fx] .tally-gauge,.tally-preview[data-fx] .tally-counters{animation:none!important}}
