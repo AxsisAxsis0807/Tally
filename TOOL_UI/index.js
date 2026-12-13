@@ -12,6 +12,7 @@ import { appendMessageSettings } from './message-settings.js';
 import { createEffectLayer, playEffect, eventForState } from './animations.js';
 import { setPreviewContext, getPreviewContext, deletePreviewContext } from './preview-registry.js';
 import { createToolSettings } from './settings-model.js';
+import { renderRemote } from './remote-view.js';
 
 // Ephemeral visual state, scoped to one mounted document. Never stored or sent.
 function node(doc,tag,cls,text){const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -58,7 +59,9 @@ function gauge(doc,a,fraction,color){
  return g;
 }
 function render(ctx){
- const {doc,root,settings:s,obs}=ctx;const t=k=>label(doc.documentElement.lang,k);const f=previewFixture(s.state);
+ const {doc,root,settings:s,obs}=ctx;const t=k=>label(doc.documentElement.lang,k);
+ if(ctx.remote){renderRemote(root,doc,t);return;}
+ const f=previewFixture(s.state);
  const stateColor=stateColorFor(s.messages,s.state,f);
  const mainColor=s.state.startsWith('failure')?s.main.color:stateColor||s.main.color;
  const subColor=s.state.startsWith('failure')?stateColor||s.secondary.color:s.secondary.color;
@@ -119,7 +122,8 @@ function render(ctx){
 export function renderToolSlot(container){
  const doc=container.ownerDocument;const style=node(doc,'style');style.textContent=css;
  const root=node(doc,'div');container.append(style,root);
- const ctx={doc,root,settings:createPreviewSettings(),toolSettings:createToolSettings(),obs:new URLSearchParams(doc.defaultView.location.search).get('obs')==='true'};
+ const params=new URLSearchParams(doc.defaultView.location.search);
+ const ctx={doc,root,settings:createPreviewSettings(),toolSettings:createToolSettings(),obs:params.get('obs')==='true',remote:params.get('remote')==='true'};
  ctx.requestRender=()=>render(ctx);
  ctx.messagePlayback=createMessagePlayback(doc.defaultView,()=>render(ctx));
  setPreviewContext(doc,ctx);render(ctx);

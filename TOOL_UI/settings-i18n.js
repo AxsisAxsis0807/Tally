@@ -248,7 +248,34 @@ const rows = {
  admin_count: ['件数','Count','건수','数量','Cantidad'],
  admin_empty: ['該当するフィードバックはありません。','No matching feedback.','해당 피드백이 없습니다.','没有符合条件的反馈。','No hay comentarios coincidentes.'],
  admin_refresh: ['再読込','Reload','새로고침','刷新','Recargar'],
- admin_note2: ['返信・状態変更・公開可否の操作はPhase 3で接続します。','Replies, status changes and visibility connect in Phase 3.','답변·상태 변경·공개 여부는 3단계에서 연결합니다.','回复、状态修改与公开控制在第三阶段接入。','Respuestas, estados y visibilidad en la fase 3.']
+ admin_note2: ['返信・状態変更・公開可否の操作はPhase 3で接続します。','Replies, status changes and visibility connect in Phase 3.','답변·상태 변경·공개 여부는 3단계에서 연결합니다.','回复、状态修改与公开控制在第三阶段接入。','Respuestas, estados y visibilidad en la fase 3.'],
+
+ // U16 broadcast and remote
+ bc_note: ['配信オーバーレイとリモート操作の見本です。接続・認証・同期は行いません。','Samples for the broadcast overlay and remote control. No connection, auth or sync happens.','방송 오버레이와 리모트 조작 예시입니다. 연결·인증·동기는 하지 않습니다.','直播叠加层与远程操作的示例。不进行连接、认证或同步。','Ejemplos de superposición y control remoto. Sin conexión, autenticación ni sincronización.'],
+ bc_overlay: ['配信オーバーレイ','Broadcast overlay','방송 오버레이','直播叠加层','Superposición de emisión'],
+ bc_remote: ['リモート操作','Remote control','리모트 조작','远程操作','Control remoto'],
+ bc_overlayNote: ['表示専用です。ヘッダー、広告、フィードバック、操作ボタンは表示しません。','View only. No header, ads, feedback or control buttons.','읽기 전용입니다. 헤더·광고·피드백·조작 버튼은 표시하지 않습니다.','仅用于显示。不显示标题栏、广告、反馈或操作按钮。','Solo lectura. Sin cabecera, anuncios, comentarios ni botones.'],
+ bc_obsHint: ['OBSのブラウザソースに閲覧専用URLを追加し、拡大縮小して配置します（未接続）。','Add the view-only URL as an OBS browser source and scale it (not connected).','OBS 브라우저 소스에 읽기 전용 URL을 추가하고 크기를 조정합니다(미연결).','将只读链接添加到 OBS 浏览器源并缩放（未连接）。','Añade la URL de solo lectura a una fuente de navegador OBS y escala (sin conexión).'],
+ bc_checkerNote: ['チェッカーは透過部分の説明用で、実際の配信には描画されません。','The checker explains transparency and is never drawn in a real broadcast.','체커는 투명 설명용이며 실제 방송에는 그리지 않습니다.','棋格仅说明透明部分，不会绘制到实际直播。','El damero explica la transparencia y no se emite.'],
+ bc_qr: ['接続用QRの見本','Sample connection QR','연결 QR 예시','连接二维码示例','QR de conexión de ejemplo'],
+ bc_qrHint: ['QR・有効期限・接続状態はPhase 3で発行します。','The QR, expiry and connection state are issued in Phase 3.','QR·유효 기간·연결 상태는 3단계에서 발급합니다.','二维码、有效期与连接状态在第三阶段生成。','El QR, la caducidad y el estado se emiten en la fase 3.'],
+ bc_layout: ['レイアウト','Layout','레이아웃','布局','Diseño'],
+ bc_layoutHint: ['スマホの縦横、PCの標準・コンパクト、自由配置に対応します。','Supports phone portrait and landscape, PC standard and compact, and free placement.','스마트폰 세로·가로, PC 표준·컴팩트, 자유 배치를 지원합니다.','支持手机竖屏横屏、PC 标准与紧凑、自由摆放。','Admite móvil vertical y horizontal, PC estándar y compacto, y colocación libre.'],
+ bc_permission: ['権限','Permission','권한','权限','Permiso'],
+ bc_allowControl: ['操作を許可','Allow control','조작 허용','允许操作','Permitir control'],
+ bc_viewOnly: ['閲覧のみ','View only','보기 전용','仅查看','Solo ver'],
+ bc_disconnect: ['切断','Disconnect','연결 해지','断开','Desconectar'],
+ bc_openRemote: ['リモート画面を開く','Open remote view','리모트 화면 열기','打开远程画面','Abrir vista remota'],
+ bc_remoteSafety: ['広告・フィードバックは表示しません。同じ権限とロックが本体と連動します（Phase 3）。','No ads or feedback. The same permissions and lock as the main view (Phase 3).','광고·피드백은 표시하지 않습니다. 본체와 같은 권한·잠금이 적용됩니다(3단계).','不显示广告与反馈。与本机相同的权限与锁定（第三阶段）。','Sin anuncios ni comentarios. Mismos permisos y bloqueo que el principal (fase 3).'],
+ rv_title: ['Tally リモート','Tally Remote','Tally 리모트','Tally 远程','Tally Remoto'],
+ rv_badge: ['未接続（見本）','Not connected (sample)','미연결(예시)','未连接（示例）','Sin conexión (ejemplo)'],
+ rv_custom: ['カスタム増減','Custom controls','사용자 증감','自定义增减','Controles personalizados'],
+ rv_note: ['操作ボタンは見本です。接続・権限・重複防止はPhase 3です。','Buttons are samples. Connection, permissions and duplicate protection are Phase 3.','조작 버튼은 예시입니다. 연결·권한·중복 방지는 3단계입니다.','操作按钮为示例。连接、权限与防重复将在第三阶段实现。','Los botones son ejemplos. Conexión, permisos y duplicados en la fase 3.'],
+ rl_phonePortrait: ['スマホ縦','Phone portrait','폰 세로','手机竖屏','Móvil vertical'],
+ rl_phoneLandscape: ['スマホ横','Phone landscape','폰 가로','手机横屏','Móvil horizontal'],
+ rl_pcStandard: ['PC標準','PC standard','PC 표준','PC 标准','PC estándar'],
+ rl_pcCompact: ['PCコンパクト','PC compact','PC 컴팩트','PC 紧凑','PC compacto'],
+ rl_free: ['自由配置','Free placement','자유 배치','自由摆放','Colocación libre']
 };
 export function settingsLabel(lang, key) {
  if (!Object.hasOwn(rows, key)) return null;

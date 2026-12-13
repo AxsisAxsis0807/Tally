@@ -9,6 +9,7 @@ import { appendPresetScreen } from '../TOOL_UI/presets-screen.js';
 import { appendLayoutEditor } from '../TOOL_UI/layout-editor.js';
 import { appendAccountScreen } from '../TOOL_UI/account-screen.js';
 import { appendAdminScreen } from '../TOOL_UI/admin-screen.js';
+import { appendBroadcastScreen } from '../TOOL_UI/broadcast-screen.js';
 import { previewStrings } from '../TOOL_UI/preview-i18n.js';
 
 export const TOOL_CONFIG = {
@@ -58,6 +59,7 @@ export const TOOL_CONFIG = {
     { id: 'tally-stats', titleKey: 'tool.menu.stats', render: (body) => appendStatsSettings(body, body.ownerDocument) },
     { id: 'tally-animation', titleKey: 'tool.menu.animation', render: (body) => appendAnimationSettings(body, body.ownerDocument) },
     { id: 'tally-lock', titleKey: 'tool.menu.lock', render: (body) => appendLockSettings(body, body.ownerDocument) },
+    { id: 'tally-broadcast', titleKey: 'tool.menu.broadcast', render: (body) => appendBroadcastScreen(body, body.ownerDocument) },
     { id: 'tally-account', titleKey: 'tool.menu.account', render: (body) => appendAccountScreen(body, body.ownerDocument) },
     { id: 'tally-admin', titleKey: 'tool.menu.admin', render: (body) => appendAdminScreen(body, body.ownerDocument) },
   ],
@@ -80,6 +82,7 @@ export const TOOL_CONFIG = {
       'tool.menu.presets': 'プリセット',
       'tool.menu.stats': '統計・自己ベスト',
       'tool.menu.lock': '操作ロック',
+      'tool.menu.broadcast': '配信・リモート',
       'tool.menu.account': 'アカウント・外部連携',
       'tool.menu.admin': '開発者管理',
       'tool.action.increment': '増やす（+1）',
@@ -101,6 +104,7 @@ export const TOOL_CONFIG = {
       'tool.menu.presets': 'Presets',
       'tool.menu.stats': 'Statistics and bests',
       'tool.menu.lock': 'Operation lock',
+      'tool.menu.broadcast': 'Broadcast and remote',
       'tool.menu.account': 'Account and integrations',
       'tool.menu.admin': 'Developer admin',
       'tool.action.increment': 'Increment (+1)',
@@ -122,6 +126,7 @@ export const TOOL_CONFIG = {
       'tool.menu.presets': '프리셋',
       'tool.menu.stats': '통계·자기 최고',
       'tool.menu.lock': '조작 잠금',
+      'tool.menu.broadcast': '방송·리모트',
       'tool.menu.account': '계정·외부 연동',
       'tool.menu.admin': '개발자 관리',
       'tool.action.increment': '증가 (+1)',
@@ -143,6 +148,7 @@ export const TOOL_CONFIG = {
       'tool.menu.presets': '预设',
       'tool.menu.stats': '统计与最佳记录',
       'tool.menu.lock': '操作锁定',
+      'tool.menu.broadcast': '直播与远程',
       'tool.menu.account': '账户与外部联动',
       'tool.menu.admin': '开发者管理',
       'tool.action.increment': '增加（+1）',
@@ -164,6 +170,7 @@ export const TOOL_CONFIG = {
       'tool.menu.presets': 'Preajustes',
       'tool.menu.stats': 'Estadísticas y récords',
       'tool.menu.lock': 'Bloqueo de operaciones',
+      'tool.menu.broadcast': 'Emisión y remoto',
       'tool.menu.account': 'Cuenta e integraciones',
       'tool.menu.admin': 'Administración',
       'tool.action.increment': 'Incrementar (+1)',

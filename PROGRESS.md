@@ -206,3 +206,12 @@
 - 検証: 構文確認成功。`npm test` 162/162成功（既存159＋追加3）。`npm run build` 成功。
 - 未検証: 実ブラウザ描画、狭幅ドロワー、星評価の見た目、実機。
 - 次工程: U16（配信・リモート画面）。Phase 1は未完了。mainへのマージ・公開はしない。
+
+### 2026-12-13 — Tally本体 Phase 1 U16 配信・リモート画面（Freebuff）
+- 対象仕様: U16。
+- 実装: 左ドロワーに「配信・リモート」を追加。オーバーレイ（表示専用、ヘッダー・広告・フィードバック・操作なし、閲覧専用URL、OBS手順、透過チェッカー見本、背景選択）と、リモート（未接続表示、QR見本、5レイアウト：スマホ縦横・PC標準／コンパクト・自由配置、権限、切断）。`?remote=true` で通常画面の代わりにリモート操作パネルを表示（大きな増減、Undo/Redo、タイマー、接続バッジ、広告・フィードバックなし、レスポンシブ）。
+- 未接続: 接続・認証・同期・QR発行・権限・重複防止はPhase 3。ボタンは無効の見本。リモート画面の共通ヘッダー非表示はMAIN_UI側の対応が必要なため未対応。
+- 変更ファイル: TOOL_UI/broadcast-screen.js、TOOL_UI/broadcast-model.js、TOOL_UI/remote-view.js、TOOL_UI/settings-i18n.js、TOOL_UI/index.js、TOOL_UI/preview.css、TOOL_CONFIG/index.js、tests/tally-broadcast.test.mjs、PROGRESS.md。
+- 検証: 構文確認成功。`npm test` 165/165成功（既存162＋追加3）。`npm run build` 成功。
+- 未検証: 実ブラウザでの ?remote=true 描画、スマホ縦横・PC実寸、OBS Studio実機、実機。
+- 次工程: U01〜U09の不足補完と全体確認。Phase 1は未完了。mainへのマージ・公開はしない。
