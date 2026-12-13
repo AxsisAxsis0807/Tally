@@ -102,7 +102,7 @@ function render(ctx){
  if(!obs&&s.panel==='compact')amount.append(disabledButton(doc,'+1'));
  if(amount.childElementCount)card.append(amount);
  placeMessage('below');
- if(a.gauge!=='none')card.append(gauge(doc,a,gaugeFraction(value,goal,a.reverse),color));
+ if(a.gauge!=='none')card.append(gauge(doc,a,gaugeFraction(value,goal,a.reverse),activeColor||color));
  if(a.percentVisible)card.append(applyTextStyle(node(doc,'span','tally-muted tally-percent',Math.round(gaugeFraction(value,goal)*100)+'%'),a.typography.percent,'percent'));
  placeMessage('afterGauge');
  if(!obs&&s.panel!=='hidden'&&s.panel!=='compact'){const controls=node(doc,'div','tally-controls');controls.append(disabledButton(doc,'−1'),disabledButton(doc,'+1'));card.append(controls);}
