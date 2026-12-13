@@ -7,6 +7,12 @@ import { createToolSettings } from '../TOOL_UI/settings-model.js';
 import { appendCounterSettings, appendCheckpointSettings, appendTimerSettings, appendStatsSettings, appendLockSettings } from '../TOOL_UI/settings-pages.js';
 import { appendAnimationSettings } from '../TOOL_UI/animation-settings.js';
 import { playEffect } from '../TOOL_UI/animations.js';
+import { appendAccountScreen } from '../TOOL_UI/account-screen.js';
+import { appendAdminScreen } from '../TOOL_UI/admin-screen.js';
+import { appendBroadcastScreen } from '../TOOL_UI/broadcast-screen.js';
+import { appendPresetScreen } from '../TOOL_UI/presets-screen.js';
+import { appendDisplaySettings } from '../TOOL_UI/display-settings.js';
+import { appendLayoutEditor } from '../TOOL_UI/layout-editor.js';
 
 // The normal-view module imports ?inline CSS, which Node cannot load directly.
 // This harness supplies the same context shape to the Tally settings pages.
@@ -80,6 +86,29 @@ test('timer and statistics pages mirror preview toggles', () => {
  statsToggle.checked = true;
  statsToggle.dispatchEvent(new document.defaultView.Event('change'));
  assert.equal(ctx.settings.stats, true);
+ cleanup();
+});
+
+test('account, admin, broadcast, preset, display and layout screens build', () => {
+ const { document, cleanup } = mount();
+ const fresh = () => { const div = document.createElement('div'); document.body.append(div); return div; };
+ const account = fresh();
+ appendAccountScreen(account, document);
+ const admin = fresh();
+ appendAdminScreen(admin, document);
+ const broadcast = fresh();
+ appendBroadcastScreen(broadcast, document);
+ const presets = fresh();
+ appendPresetScreen(presets, document);
+ const display = fresh();
+ appendDisplaySettings(display, document);
+ const layout = fresh();
+ appendLayoutEditor(layout, document);
+ assert.ok(account.textContent.includes('Google'));
+ assert.ok(broadcast.textContent.includes('OBS'));
+ assert.ok(presets.textContent.includes('シンプル'));
+ assert.ok(layout.querySelectorAll('button[data-element]').length === 5);
+ for (const node of [account, admin, broadcast, presets, display, layout]) assert.ok(node.textContent.length > 20);
  cleanup();
 });
 
