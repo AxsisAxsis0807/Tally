@@ -171,7 +171,27 @@ const rows = {
  tpl_timeAttack: ['タイムアタック','Time attack','타임어택','竞速挑战','Contrarreloj'],
  tpl_timeAttackDesc: ['段階時間と自己ベスト','Split times and bests','구간 시간·자기 최고','分段与最佳记录','Tiempos y récords'],
  tpl_custom: ['カスタム','Custom','커스텀','自定义','Personalizado'],
- tpl_customDesc: ['自由設定','Free settings','자유 설정','自由设置','Ajustes libres']
+ tpl_customDesc: ['自由設定','Free settings','자유 설정','自由设置','Ajustes libres'],
+
+ // U14 layout editor
+ ly_note: ['標準レイアウトが主です。自由配置は上級者向けの別編集モードで、通常の操作を妨げません。','The standard layout is primary. Free placement is a separate advanced editor and never blocks normal use.','표준 레이아웃이 기본입니다. 자유 배치는 상급자용 별도 편집 모드이며 일반 조작을 방해하지 않습니다.','标准布局为主。自由摆放是高级用户的独立编辑模式，不会阻碍正常操作。','El diseño estándar es principal. La colocación libre es un editor aparte para expertos y no bloquea el uso normal.'],
+ ly_normal: ['通常画面','Normal view','일반 화면','普通画面','Vista normal'],
+ ly_overlay: ['配信オーバーレイ','Broadcast overlay','방송 오버레이','直播叠加层','Superposición de emisión'],
+ ly_canvas: ['配置編集キャンバス','Placement canvas','배치 편집 캔버스','布局编辑画布','Lienzo de colocación'],
+ ly_snap: ['グリッドに吸着','Snap to grid','그리드에 맞춤','吸附到网格','Ajustar a la cuadrícula'],
+ ly_grid: ['グリッド幅（%）','Grid size (%)','그리드 폭 (%)','网格宽度（%）','Tamaño de cuadrícula (%)'],
+ ly_size: ['要素サイズ','Element size','요소 크기','元素尺寸','Tamaño del elemento'],
+ ly_width: ['幅（%）','Width (%)','너비 (%)','宽度（%）','Ancho (%)'],
+ ly_height: ['高さ（%）','Height (%)','높이 (%)','高度（%）','Alto (%)'],
+ ly_front: ['前面へ','Bring forward','앞으로','移到前面','Traer al frente'],
+ ly_back: ['背面へ','Send backward','뒤로','移到后面','Enviar atrás'],
+ ly_reset: ['この配置を標準に戻す','Reset this layout','이 배치를 표준으로','将此布局恢复为默认','Restablecer este diseño'],
+ ly_independent: ['通常画面と配信オーバーレイの配置は独立して保存されます（見本のみ）。','Normal and overlay placements are stored separately (sample only).','일반 화면과 오버레이 배치는 별도로 저장됩니다(예시만).','普通画面与叠加层的布局分别保存（仅为示例）。','Las posiciones normal y de superposición se guardan por separado (solo ejemplo).'],
+ ly_name: ['名称','Name','이름','名称','Nombre'],
+ ly_value: ['数値','Value','숫자','数值','Valor'],
+ ly_gauge: ['ゲージ','Gauge','게이지','进度条','Indicador'],
+ ly_controls: ['操作ボタン','Controls','조작 버튼','操作按钮','Botones'],
+ ly_timer: ['タイマー','Timer','타이머','计时器','Temporizador']
 };
 export function settingsLabel(lang, key) {
  if (!Object.hasOwn(rows, key)) return null;

@@ -6,6 +6,7 @@ import { appendAnimationSettings } from '../TOOL_UI/animation-settings.js';
 import { appendCounterSettings, appendCheckpointSettings, appendTimerSettings, appendStatsSettings, appendLockSettings } from '../TOOL_UI/settings-pages.js';
 import { appendDisplaySettings } from '../TOOL_UI/display-settings.js';
 import { appendPresetScreen } from '../TOOL_UI/presets-screen.js';
+import { appendLayoutEditor } from '../TOOL_UI/layout-editor.js';
 import { previewStrings } from '../TOOL_UI/preview-i18n.js';
 
 export const TOOL_CONFIG = {
@@ -42,6 +43,7 @@ export const TOOL_CONFIG = {
   generalSettings: [
     { id: 'tally-display', titleKey: 'tool.display.title', render: (body) => appendDisplaySettings(body, body.ownerDocument) },
     { id: 'tally-preview', titleKey: 'tool.preview.appearance', render: renderDisplayPreview },
+    { id: 'tally-layout', titleKey: 'tool.layout.title', render: (body) => appendLayoutEditor(body, body.ownerDocument) },
   ],
 
   // Tally-only pages in the left drawer. Shared pages (keys, broadcast, sound)
@@ -67,6 +69,7 @@ export const TOOL_CONFIG = {
       ...previewStrings.ja,
       'tool.menu.animation': 'Tally演出',
       'tool.display.title': '表示位置・背景・余白',
+      'tool.layout.title': 'レイアウト編集（上級者）',
       'tool.menu.counter': 'カウンター・終了条件',
       'tool.menu.checkpoint': 'チェックポイント',
       'tool.menu.timer': 'タイマー',
@@ -85,6 +88,7 @@ export const TOOL_CONFIG = {
       ...previewStrings.en,
       'tool.menu.animation': 'Tally effects',
       'tool.display.title': 'Position, background and spacing',
+      'tool.layout.title': 'Layout editor (advanced)',
       'tool.menu.counter': 'Counter and end conditions',
       'tool.menu.checkpoint': 'Checkpoints',
       'tool.menu.timer': 'Timer',
@@ -103,6 +107,7 @@ export const TOOL_CONFIG = {
       ...previewStrings.ko,
       'tool.menu.animation': 'Tally 연출',
       'tool.display.title': '위치·배경·여백',
+      'tool.layout.title': '레이아웃 편집 (고급)',
       'tool.menu.counter': '카운터·종료 조건',
       'tool.menu.checkpoint': '체크포인트',
       'tool.menu.timer': '타이머',
@@ -121,6 +126,7 @@ export const TOOL_CONFIG = {
       ...previewStrings.zh,
       'tool.menu.animation': 'Tally 演出',
       'tool.display.title': '位置、背景与间距',
+      'tool.layout.title': '布局编辑（高级）',
       'tool.menu.counter': '计数器与结束条件',
       'tool.menu.checkpoint': '检查点',
       'tool.menu.timer': '计时器',
@@ -139,6 +145,7 @@ export const TOOL_CONFIG = {
       ...previewStrings.es,
       'tool.menu.animation': 'Efectos de Tally',
       'tool.display.title': 'Posición, fondo y espaciado',
+      'tool.layout.title': 'Editor de diseño (avanzado)',
       'tool.menu.counter': 'Contador y fin',
       'tool.menu.checkpoint': 'Hitos',
       'tool.menu.timer': 'Temporizador',
