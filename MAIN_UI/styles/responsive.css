@@ -62,40 +62,9 @@
     max-width: 150px;
   }
 
-  .mui-slider {
-    width: 96px;
-  }
-}
-
-/* 360px-wide phones: padding and gaps tighten further, never the labels. */
-@media (max-width: 400px) {
-  .mui-header {
-    gap: 2px;
-    padding: 0 6px;
-  }
-
-  .mui-logo {
-    font-size: 18px;
-  }
-
-  .mui-tool-name {
-    max-width: 72px;
-    font-size: 14px;
-  }
-
-  .mui-tools-link {
-    padding: 4px;
-    font-size: 11.5px;
-  }
-
-  .mui-slider {
-    width: 84px;
-  }
-
-  .mui-select {
-    max-width: 132px;
-  }
-
+  /* Long background names (“Totalmente transparente”, “完全透明”) do not fit
+     in a 150px select next to the label. Stack that row so the select gets the
+     full width in every language. */
   .mui-row--broadcast-background {
     flex-wrap: wrap;
   }
@@ -108,11 +77,73 @@
     width: 100%;
     max-width: none;
   }
+
+  .mui-slider {
+    width: 96px;
+  }
 }
 
-@media (max-width: 340px) {
+/* 360px-wide phones: padding and gaps tighten further, never the labels. */
+@media (max-width: 400px) {
+  .mui-header {
+    /* 6px keeps the logo glyph apart from the tool name; 2px looked glued. */
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  /* Header-only icon buttons narrow to 40px. The 44px height keeps the tap
+     target tall enough while the tool name keeps usable width. */
+  .mui-header .mui-icon-btn {
+    width: 40px;
+  }
+
+  .mui-logo {
+    font-size: 18px;
+  }
+
   .mui-tool-name {
-    max-width: 48px;
+    max-width: 96px;
+    font-size: 14px;
+  }
+
+  .mui-tools-link {
+    padding: 4px 5px;
+    font-size: 11.5px;
+  }
+
+  .mui-slider {
+    width: 84px;
+  }
+
+  .mui-select {
+    max-width: 132px;
+  }
+
+}
+
+/* 320px phones (iPhone SE 1st gen): the header still shows every label.
+   Spacing and icon width shrink once more so the tool name is not a sliver. */
+@media (max-width: 340px) {
+  .mui-header {
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  .mui-header .mui-icon-btn {
+    width: 38px;
+  }
+
+  .mui-logo {
+    font-size: 17px;
+  }
+
+  .mui-tools-link {
+    padding: 4px 3px;
+    font-size: 10.5px;
+  }
+
+  .mui-tool-name {
+    max-width: 72px;
   }
 }
 

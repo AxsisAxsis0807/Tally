@@ -218,7 +218,8 @@
 
 .mui-button:disabled {
   cursor: default;
-  opacity: 0.55;
+  /* Still reads as disabled, but "解除" stays legible on both themes. */
+  opacity: 0.68;
 }
 
 .mui-button--ghost {
