@@ -234,3 +234,4 @@
 - 事故: `cloud_git push` が作業ブランチではなく `main` を更新した（`cd9ed74..88d24be`）。作業内容は作業ブランチにPush済み。
 - 復旧状況: `main` を `cd9ed74` に戻す強制Pushは認証がなく実行できない。GitHub上で `main` を `cd9ed740ea2dca35ae3cfb486bfbc0e29328b05e` に戻すか、Force Pushの許可が必要。現在の `main` は `88d24be`。
 - 取り違え防止: 以後のPushは `git push origin HEAD:refs/heads/freebuff/5ba52e971bf9c563ad2ebb9a` を明示する。`main` へのマージ・公開は行っていない。
+- 追記: 主要画面（アカウント・管理・配信・プリセット・表示・配置）のjsdom構築スモークを追加し、`npm test` 166/166成功を確認。
