@@ -171,3 +171,12 @@
 - 検証: 構文確認成功。`npm test` 147/147成功（既存138＋追加9）。`npm run build` 成功。jsdomで左ドロワー各ページの生成、カウンター・タイマー・統計のプレビュー連動を確認。
 - 未検証: クラウドブラウザがlocalhostを遮断しプレビューURLはサインイン要求のため、実ブラウザ描画は未確認。実機・Safari/WebKit・Firefox・OBSも未確認。
 - 次工程: U12（一般表示設定の補完）。Phase 1は未完了。mainへのマージ・公開はしない。
+
+### 2026-12-13 — Tally本体 Phase 1 U12 一般表示設定の補完（Freebuff）
+- 対象仕様: U12。
+- 実装: 右ドロワー（歯車）に「表示位置・背景・余白」を追加。背景（通常／透明／緑／青、透過はチェッカー見本で配信には描画しない）、表示位置（左／中央／右）、パネル背景＋不透明度、上下・左右の余白、要素間隔、全体の文字影。左右の余白は0で自動。テーマ・言語は既存UIのまま。
+- 既存維持: 言語・テーマ・既存の「Tally 表示プレビュー」セクションを維持。既存の背景設定（配信画面設定）は別機能として残す。
+- 変更ファイル: TOOL_UI/settings-model.js、TOOL_UI/display-settings.js、TOOL_UI/control-row.js、TOOL_UI/index.js、TOOL_UI/preview.css、TOOL_UI/settings-i18n.js、TOOL_CONFIG/index.js、tests/tally-settings-model.test.mjs、PROGRESS.md。
+- 検証: 構文確認成功。`npm test` 148/148成功（既存147＋追加1、表示設定の境界値を含む）。`npm run build` 成功。
+- 未検証: 実ブラウザでの見え方、狭幅での余白とパネル表示、OBS透過との組み合わせ、実機。
+- 次工程: U13（プリセット管理画面）。Phase 1は未完了。mainへのマージ・公開はしない。

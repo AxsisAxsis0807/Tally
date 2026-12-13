@@ -48,6 +48,25 @@
 @keyframes tally-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(calc(var(--fx-intensity,50)*-.09px))}40%{transform:translateX(calc(var(--fx-intensity,50)*.09px))}60%{transform:translateX(calc(var(--fx-intensity,50)*-.06px))}80%{transform:translateX(calc(var(--fx-intensity,50)*.05px))}}
 @keyframes tally-alert{0%{box-shadow:0 0 0 0 var(--fx-color)}45%{box-shadow:0 0 0 calc(var(--fx-intensity,50)*.1px) color-mix(in srgb,var(--fx-color) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes tally-fade{0%{opacity:1}100%{opacity:.55}}
+/* U12 general display: preview only. */
+.tally-preview[data-bg="transparent"]{background-image:conic-gradient(#d4d4d8 25%,#f4f4f5 0 50%,#d4d4d8 0 75%,#f4f4f5 0);background-size:18px 18px}
+.tally-preview[data-bg="green"]{background:#00b140}
+.tally-preview[data-bg="blue"]{background:#0047ab}
+.tally-preview[data-bg="green"] .tally-name,.tally-preview[data-bg="blue"] .tally-name{color:#fff}
+.tally-preview[data-panel="on"] .tally-counter{background:color-mix(in srgb,var(--mui-bg) var(--tally-panel-opacity,85%),transparent);border:1px solid var(--mui-border);border-radius:14px;padding:14px}
+.tally-preview.tally-has-padding{padding:calc(var(--tally-pad-y,24)*1px) calc(var(--tally-pad-x,24)*1px)}
+.tally-preview.tally-has-gap{gap:calc(var(--tally-gap,18)*1px)}
+.tally-preview[data-align="left"]{text-align:left}
+.tally-preview[data-align="right"]{text-align:right}
+.tally-preview[data-align="left"] .tally-counters{justify-items:start}
+.tally-preview[data-align="right"] .tally-counters{justify-items:end}
+.tally-preview[data-align="left"] .tally-amount,.tally-preview[data-align="left"] .tally-custom-list,.tally-preview[data-align="left"] .tally-controls,.tally-preview[data-align="left"] .tally-actions{justify-content:flex-start}
+.tally-preview[data-align="right"] .tally-amount,.tally-preview[data-align="right"] .tally-custom-list,.tally-preview[data-align="right"] .tally-controls,.tally-preview[data-align="right"] .tally-actions{justify-content:flex-end}
+.tally-preview[data-align="left"] .tally-gauge{justify-self:start}
+.tally-preview[data-align="right"] .tally-gauge{justify-self:end}
+.tally-name,.tally-number,.tally-message{text-shadow:var(--tally-text-shadow,none)}
+@media (max-width:520px){.tally-preview.tally-has-padding{padding:calc(var(--tally-pad-y,12)*1px) calc(var(--tally-pad-x,12)*1px)}}
+
 .mui-root[data-motion="off"] .tally-fx-layer{display:none}
 .mui-root[data-motion="off"] .tally-preview[data-fx] .tally-counter,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-number,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-gauge,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-counters{animation:none}
 @media (prefers-reduced-motion:reduce){.tally-fx-layer{display:none}.tally-preview[data-fx] .tally-counter,.tally-preview[data-fx] .tally-number,.tally-preview[data-fx] .tally-gauge,.tally-preview[data-fx] .tally-counters{animation:none!important}}

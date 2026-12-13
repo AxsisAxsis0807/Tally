@@ -62,7 +62,15 @@ function render(ctx){
  const stateColor=stateColorFor(s.messages,s.state,f);
  const mainColor=s.state.startsWith('failure')?s.main.color:stateColor||s.main.color;
  const subColor=s.state.startsWith('failure')?stateColor||s.secondary.color:s.secondary.color;
- root.replaceChildren();root.className='tally-preview'+(obs?' tally-obs':'');root.append(createEffectLayer(doc));
+ root.replaceChildren();root.className='tally-preview'+(obs?' tally-obs':'');
+ const display=(ctx.toolSettings&&ctx.toolSettings.display)||{};
+ root.dataset.bg=display.background||'normal';root.dataset.align=display.align||'center';root.dataset.panel=display.panel?'on':'off';
+ root.classList.toggle('tally-has-padding',(display.paddingY||0)+(display.paddingX||0)>0);
+ root.classList.toggle('tally-has-gap',(display.gap||0)>0);
+ root.style.setProperty('--tally-pad-y',String(display.paddingY||0));root.style.setProperty('--tally-pad-x',String(display.paddingX||0));
+ root.style.setProperty('--tally-gap',String(display.gap||0));root.style.setProperty('--tally-panel-opacity',String(display.panelOpacity??85));
+ root.style.setProperty('--tally-text-shadow',(display.textShadow||0)>0?'0 2px '+display.textShadow+'px rgba(0,0,0,.55)':'none');
+ root.append(createEffectLayer(doc));
  if(!obs)root.append(node(doc,'div','tally-preview-label',t('preview')));
  if(s.attempt)root.append(node(doc,'div','tally-attempt','ATTEMPT #3'));
  const timing=node(doc,'section','tally-timing');

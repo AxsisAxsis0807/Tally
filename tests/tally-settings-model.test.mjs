@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { END_CONDITIONS, LIMIT_KEYS, LOCK_KEYS, STAT_ITEMS, createToolSettings, toggleInterval, addManualCheckpoint, removeManualCheckpoint, moveStat, orderedStats } from '../TOOL_UI/settings-model.js';
+import { END_CONDITIONS, LIMIT_KEYS, LOCK_KEYS, STAT_ITEMS, BACKGROUNDS, ALIGNMENTS, DISPLAY_LIMITS, createToolSettings, createDisplaySettings, normalizeDisplayNumber, toggleInterval, addManualCheckpoint, removeManualCheckpoint, moveStat, orderedStats } from '../TOOL_UI/settings-model.js';
 import { label } from '../TOOL_UI/preview-i18n.js';
 
 test('default tool settings are independent per mount', () => {
@@ -23,6 +23,24 @@ test('default tool settings are independent per mount', () => {
  assert.equal(LIMIT_KEYS.length, 4);
  assert.equal(LOCK_KEYS.length, 6);
  assert.equal(STAT_ITEMS.length, 9);
+ const d = createDisplaySettings();
+ assert.equal(d.background, 'normal');
+ assert.equal(d.panel, false);
+ assert.equal(d.paddingY, 0);
+ assert.equal(BACKGROUNDS.length, 4);
+ assert.equal(ALIGNMENTS.length, 3);
+});
+
+test('display numbers are bounded, stepped and default to automatic zero', () => {
+ for (const [key, rule] of Object.entries(DISPLAY_LIMITS)) {
+  assert.equal(normalizeDisplayNumber(key, '', rule.initial, true), rule.initial);
+  assert.equal(normalizeDisplayNumber(key, 'abc', rule.initial, true), rule.initial);
+  assert.equal(normalizeDisplayNumber(key, rule.max + 100, rule.initial, true), rule.max);
+  assert.equal(normalizeDisplayNumber(key, rule.min - 100, rule.initial, true), rule.min);
+  assert.equal(normalizeDisplayNumber(key, 999, rule.initial, false), rule.initial);
+ }
+ assert.equal(normalizeDisplayNumber('paddingY', 25, 0, true), 24);
+ assert.equal(normalizeDisplayNumber('__proto__', 4, 7, true), 7);
 });
 
 test('checkpoint intervals keep at least one entry and stay ordered', () => {
@@ -69,5 +87,8 @@ test('all new U11 labels exist in five languages', () => {
   for (const value of END_CONDITIONS) assert.notEqual(label(lang, 'end_' + value), 'end_' + value);
   for (const value of STAT_ITEMS) assert.notEqual(label(lang, 'st_' + value), 'st_' + value);
   for (const value of LOCK_KEYS) assert.notEqual(label(lang, 'lk_' + value), 'lk_' + value);
+  for (const value of BACKGROUNDS) assert.notEqual(label(lang, 'bg_' + value), 'bg_' + value);
+  for (const value of ALIGNMENTS) assert.notEqual(label(lang, 'align_' + value), 'align_' + value);
+  for (const key of ['ds_note','ds_background','ds_align','ds_panel','ds_panelOpacity','ds_spacing','ds_paddingY','ds_paddingX','ds_gap','ds_text','ds_textShadow']) assert.notEqual(label(lang, key), key);
  }
 });

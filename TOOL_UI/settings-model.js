@@ -4,6 +4,15 @@ export const END_CONDITIONS = Object.freeze(['either','mainOnly','subOnly','both
 export const LIMIT_KEYS = Object.freeze(['overGoal','negative','decimals','resetConfirm']);
 export const CHECKPOINT_LIMITS = Object.freeze({ value: Object.freeze({ min: 0, max: 100000, step: 1 }), interval: Object.freeze({ min: 5, max: 100, step: 5 }) });
 export const LOCK_KEYS = Object.freeze(['reset','direct','goal','preset','design','shortcuts']);
+export const BACKGROUNDS = Object.freeze(['normal','transparent','green','blue']);
+export const ALIGNMENTS = Object.freeze(['left','center','right']);
+export const DISPLAY_LIMITS = Object.freeze({
+ paddingY: Object.freeze({ min: 0, max: 80, step: 4, initial: 0 }),
+ paddingX: Object.freeze({ min: 0, max: 80, step: 4, initial: 0 }),
+ gap: Object.freeze({ min: 0, max: 48, step: 2, initial: 0 }),
+ panelOpacity: Object.freeze({ min: 0, max: 100, step: 5, initial: 85 }),
+ textShadow: Object.freeze({ min: 0, max: 16, step: 2, initial: 0 })
+});
 export const STAT_ITEMS = Object.freeze(['winRate','totalMatches','winsPerHour','eta','remaining','avgMatch','rpPerHour','winStreak','bestStreak']);
 export const DEFAULT_INTERVALS = Object.freeze([25, 50, 75]);
 export const DEFAULT_MANUAL_CHECKPOINTS = Object.freeze([
@@ -26,13 +35,26 @@ export function createTimerSettings() {
 export function createStatsSettings() {
  return { enabled: false, items: STAT_ITEMS.map((id, index) => ({ id, enabled: index < 4, order: index })) };
 }
+export function createDisplaySettings() {
+ return { background: 'normal', align: 'center', panel: false, gap: 0, paddingY: 0, paddingX: 0, panelOpacity: DISPLAY_LIMITS.panelOpacity.initial, textShadow: 0 };
+}
+export function normalizeDisplayNumber(key, raw, previous, commit = false) {
+ const rule = DISPLAY_LIMITS[key];
+ if (!rule || !Object.hasOwn(DISPLAY_LIMITS, key)) return previous;
+ if (!['number','string'].includes(typeof raw) || String(raw).trim() === '') return previous;
+ const n = Number(raw);
+ if (!Number.isFinite(n)) return previous;
+ const stepped = rule.min + Math.round((n - rule.min) / rule.step) * rule.step;
+ const clamped = Math.max(rule.min, Math.min(rule.max, stepped));
+ return commit || clamped === n ? clamped : previous;
+}
 export function createLockSettings() {
  return Object.fromEntries(LOCK_KEYS.map((key) => [key, false]));
 }
 export function createToolSettings() {
  return {
   counter: createCounterSettings(), checkpoint: createCheckpointSettings(),
-  timer: createTimerSettings(), stats: createStatsSettings(), lock: createLockSettings()
+  timer: createTimerSettings(), stats: createStatsSettings(), lock: createLockSettings(), display: createDisplaySettings()
  };
 }
 export function toggleInterval(settings, value) {
