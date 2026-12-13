@@ -67,6 +67,10 @@
 .tally-name,.tally-number,.tally-message{text-shadow:var(--tally-text-shadow,none)}
 @media (max-width:520px){.tally-preview.tally-has-padding{padding:calc(var(--tally-pad-y,12)*1px) calc(var(--tally-pad-x,12)*1px)}}
 
+.tally-feedback{border-top:1px solid var(--mui-border);padding-top:12px;text-align:start}
+.tally-feedback-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.tally-feedback p{margin:4px 0 0}
+
 .mui-root[data-motion="off"] .tally-fx-layer{display:none}
 .mui-root[data-motion="off"] .tally-preview[data-fx] .tally-counter,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-number,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-gauge,.mui-root[data-motion="off"] .tally-preview[data-fx] .tally-counters{animation:none}
 @media (prefers-reduced-motion:reduce){.tally-fx-layer{display:none}.tally-preview[data-fx] .tally-counter,.tally-preview[data-fx] .tally-number,.tally-preview[data-fx] .tally-gauge,.tally-preview[data-fx] .tally-counters{animation:none!important}}

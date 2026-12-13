@@ -114,6 +114,7 @@ function render(ctx){
  if(s.timer&&s.timerPosition==='bottom')root.append(timing);
  if(s.stats){const stats=node(doc,'div','tally-stats');const entries=[[t('remaining'),String(100-f.win)]];if(s.sub)entries.push([t('rate'),(f.win/(f.win+f.lose)*100).toFixed(1)+'%'],[t('matches'),String(f.win+f.lose)]);for(const [name,value] of entries){const cell=node(doc,'div','tally-stat');cell.append(node(doc,'span','tally-muted',name),node(doc,'strong','',value));stats.append(cell);}root.append(stats);}
  if(!obs&&s.panel!=='hidden'){const actions=node(doc,'div','tally-actions');for(const k of ['reset','undo','redo','locked'])actions.append(disabledButton(doc,t(k)));root.append(actions,node(doc,'small','tally-muted',t('inactive')));}
+ if(!obs){const feedback=node(doc,'section','tally-feedback');const head=node(doc,'div','tally-feedback-head');head.append(node(doc,'strong','',t('ac_feedback')),node(doc,'span','tally-muted',t('ac_reviews0')));feedback.append(head,node(doc,'p','tally-muted',t('ac_emptyReviews')));root.append(feedback);}
 }
 export function renderToolSlot(container){
  const doc=container.ownerDocument;const style=node(doc,'style');style.textContent=css;
