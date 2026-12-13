@@ -5,6 +5,7 @@ import { renderToolSlot, renderDisplayPreview } from '../TOOL_UI/index.js';
 import { appendAnimationSettings } from '../TOOL_UI/animation-settings.js';
 import { appendCounterSettings, appendCheckpointSettings, appendTimerSettings, appendStatsSettings, appendLockSettings } from '../TOOL_UI/settings-pages.js';
 import { appendDisplaySettings } from '../TOOL_UI/display-settings.js';
+import { appendPresetScreen } from '../TOOL_UI/presets-screen.js';
 import { previewStrings } from '../TOOL_UI/preview-i18n.js';
 
 export const TOOL_CONFIG = {
@@ -49,6 +50,7 @@ export const TOOL_CONFIG = {
     { id: 'tally-counter', titleKey: 'tool.menu.counter', render: (body) => appendCounterSettings(body, body.ownerDocument) },
     { id: 'tally-checkpoint', titleKey: 'tool.menu.checkpoint', render: (body) => appendCheckpointSettings(body, body.ownerDocument) },
     { id: 'tally-timer', titleKey: 'tool.menu.timer', render: (body) => appendTimerSettings(body, body.ownerDocument) },
+    { id: 'tally-presets', titleKey: 'tool.menu.presets', render: (body) => appendPresetScreen(body, body.ownerDocument) },
     { id: 'tally-stats', titleKey: 'tool.menu.stats', render: (body) => appendStatsSettings(body, body.ownerDocument) },
     { id: 'tally-animation', titleKey: 'tool.menu.animation', render: (body) => appendAnimationSettings(body, body.ownerDocument) },
     { id: 'tally-lock', titleKey: 'tool.menu.lock', render: (body) => appendLockSettings(body, body.ownerDocument) },
@@ -68,6 +70,7 @@ export const TOOL_CONFIG = {
       'tool.menu.counter': 'カウンター・終了条件',
       'tool.menu.checkpoint': 'チェックポイント',
       'tool.menu.timer': 'タイマー',
+      'tool.menu.presets': 'プリセット',
       'tool.menu.stats': '統計・自己ベスト',
       'tool.menu.lock': '操作ロック',
       'tool.action.increment': '増やす（+1）',
@@ -85,6 +88,7 @@ export const TOOL_CONFIG = {
       'tool.menu.counter': 'Counter and end conditions',
       'tool.menu.checkpoint': 'Checkpoints',
       'tool.menu.timer': 'Timer',
+      'tool.menu.presets': 'Presets',
       'tool.menu.stats': 'Statistics and bests',
       'tool.menu.lock': 'Operation lock',
       'tool.action.increment': 'Increment (+1)',
@@ -102,6 +106,7 @@ export const TOOL_CONFIG = {
       'tool.menu.counter': '카운터·종료 조건',
       'tool.menu.checkpoint': '체크포인트',
       'tool.menu.timer': '타이머',
+      'tool.menu.presets': '프리셋',
       'tool.menu.stats': '통계·자기 최고',
       'tool.menu.lock': '조작 잠금',
       'tool.action.increment': '증가 (+1)',
@@ -119,6 +124,7 @@ export const TOOL_CONFIG = {
       'tool.menu.counter': '计数器与结束条件',
       'tool.menu.checkpoint': '检查点',
       'tool.menu.timer': '计时器',
+      'tool.menu.presets': '预设',
       'tool.menu.stats': '统计与最佳记录',
       'tool.menu.lock': '操作锁定',
       'tool.action.increment': '增加（+1）',
@@ -136,6 +142,7 @@ export const TOOL_CONFIG = {
       'tool.menu.counter': 'Contador y fin',
       'tool.menu.checkpoint': 'Hitos',
       'tool.menu.timer': 'Temporizador',
+      'tool.menu.presets': 'Preajustes',
       'tool.menu.stats': 'Estadísticas y récords',
       'tool.menu.lock': 'Bloqueo de operaciones',
       'tool.action.increment': 'Incrementar (+1)',

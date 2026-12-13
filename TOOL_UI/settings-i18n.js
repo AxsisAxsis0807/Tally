@@ -137,7 +137,41 @@ const rows = {
  ds_auto: ['0 は自動です。','0 means automatic.','0은 자동입니다.','0 表示自动。','0 significa automático.'],
  ds_text: ['文字','Text','글자','文字','Texto'],
  ds_textShadow: ['文字の影（全体）','Text shadow (global)','글자 그림자 (전체)','文字阴影（全局）','Sombra del texto (global)'],
- ds_textHint: ['項目別の影を設定した場合はそちらが優先されます。','A per-element shadow takes priority.','항목별 그림자가 있으면 그것이 우선입니다.','单项阴影优先。','La sombra por elemento tiene prioridad.']
+ ds_textHint: ['項目別の影を設定した場合はそちらが優先されます。','A per-element shadow takes priority.','항목별 그림자가 있으면 그것이 우선입니다.','单项阴影优先。','La sombra por elemento tiene prioridad.'],
+
+ // U13 presets
+ ps_current: ['現在のプリセット','Current preset','현재 프리셋','当前预设','Preajuste actual'],
+ ps_saved: ['保存済み','Saved','저장됨','已保存','Guardado'],
+ ps_draft: ['未保存の見本','Unsaved sample','미저장 예시','未保存示例','Muestra sin guardar'],
+ ps_unsavedNote: ['保存・復元は次フェーズです。この画面の変更は再読込で消えます。','Saving and restoring come in Phase 2. Changes here are lost on reload.','저장·복원은 다음 단계입니다. 새로고침하면 사라집니다.','保存与恢复将在下一阶段实现。刷新后更改会消失。','Guardar y restaurar llegan en la fase 2. Al recargar se pierden los cambios.'],
+ ps_rename: ['名称変更','Rename','이름 변경','重命名','Renombrar'],
+ ps_name: ['プリセット名','Preset name','프리셋 이름','预设名称','Nombre del preajuste'],
+ ps_apply: ['反映','Apply','적용','应用','Aplicar'],
+ ps_list: ['プリセット一覧','Preset list','프리셋 목록','预设列表','Lista de preajustes'],
+ ps_favorite: ['お気に入り','Favorite','즐겨찾기','收藏','Favorito'],
+ ps_delete: ['削除','Delete','삭제','删除','Eliminar'],
+ ps_deleteLast: ['最後の1件は削除できません。','The last preset cannot be deleted.','마지막 하나는 삭제할 수 없습니다.','最后一个预设不能删除。','No se puede borrar el último preajuste.'],
+ ps_duplicateSettings: ['複製（設定のみ）','Duplicate (settings only)','복제 (설정만)','复制（仅设置）','Duplicar (solo ajustes)'],
+ ps_duplicateFull: ['複製（完全複製）','Duplicate (full copy)','복제 (완전 복제)','复制（完整）','Duplicar (copia completa)'],
+ ps_templates: ['用途別テンプレート','Templates by use','용도별 템플릿','按用途的模板','Plantillas por uso'],
+ ps_templateHint: ['選択すると新しいプリセットの見本を作成します。','Choosing one creates a new sample preset.','선택하면 새 프리셋 예시를 만듭니다.','选择后会创建新的示例预设。','Al elegir una se crea un preajuste de ejemplo.'],
+ ps_note: ['新規・名称変更・並び替え・お気に入り・削除・複製の見本です。公開・共有はありません。','Samples for create, rename, order, favorite, delete and duplicate. Nothing is published or shared.','생성·이름 변경·정렬·즐겨찾기·삭제·복제 예시입니다. 공개·공유는 없습니다.','创建、重命名、排序、收藏、删除与复制的示例。没有公开或分享。','Ejemplos de crear, renombrar, ordenar, favorito, borrar y duplicar. Sin publicación ni uso compartido.'],
+ ps_empty: ['プリセットがありません','No presets','프리셋 없음','没有预设','Sin preajustes'],
+ ps_newHint: ['テンプレートを選ぶと現在のプリセットとして追加されます。保存は次フェーズです。','A template is added as the current preset. Saving comes in Phase 2.','템플릿을 선택하면 현재 프리셋으로 추가됩니다. 저장은 다음 단계입니다.','选择模板后会添加为当前预设。保存将在下一阶段实现。','La plantilla se añade como preajuste actual. Guardar llega en la fase 2.'],
+ ps_moveUp: ['上へ','Move up','위로','上移','Subir'],
+ ps_moveDown: ['下へ','Move down','아래로','下移','Bajar'],
+ tpl_simple: ['シンプル','Simple','심플','简单','Simple'],
+ tpl_simpleDesc: ['基本カウンターのみ','Basic counter only','기본 카운터만','仅基础计数器','Solo contador básico'],
+ tpl_endurance: ['勝利数耐久','Win endurance','승리 내구','胜利耐久','Resistencia de victorias'],
+ tpl_enduranceDesc: ['100勝目標・ゲージ・タイマー','Goal, gauge and timer','목표·게이지·타이머','目标、进度条与计时器','Meta, indicador y temporizador'],
+ tpl_winLose: ['勝敗チャレンジ','Win-lose challenge','승패 도전','胜负挑战','Reto victorias-derrotas'],
+ tpl_winLoseDesc: ['勝利目標と敗北上限','Win goal and loss limit','승리 목표·패배 상한','胜利目标与失败上限','Meta de victorias y límite de derrotas'],
+ tpl_rp: ['RP管理','RP tracking','RP 관리','RP 管理','Gestión de RP'],
+ tpl_rpDesc: ['+20 / +50 / +100 ボタン','+20 / +50 / +100 buttons','+20 / +50 / +100 버튼','+20 / +50 / +100 按钮','Botones +20 / +50 / +100'],
+ tpl_timeAttack: ['タイムアタック','Time attack','타임어택','竞速挑战','Contrarreloj'],
+ tpl_timeAttackDesc: ['段階時間と自己ベスト','Split times and bests','구간 시간·자기 최고','分段与最佳记录','Tiempos y récords'],
+ tpl_custom: ['カスタム','Custom','커스텀','自定义','Personalizado'],
+ tpl_customDesc: ['自由設定','Free settings','자유 설정','自由设置','Ajustes libres']
 };
 export function settingsLabel(lang, key) {
  if (!Object.hasOwn(rows, key)) return null;
